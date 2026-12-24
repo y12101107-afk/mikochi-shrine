@@ -1,474 +1,1119 @@
 <!DOCTYPE html>
-<html lang="ja" translate="no">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google" content="notranslate" />
-  <title>深海 ミコチ神社⛩️ | バーチャル神社</title>
+  <title>深海 / ミコチ神社⛩️｜バーチャル神社</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-deep: #020816;
-      --bg-mid: #051630;
-      --card-bg: rgba(7, 22, 48, 0.72);
-      --card-border: rgba(155, 215, 255, 0.25);
-      --gold: #f5d88e;
-      --gold-deep: #c99e46;
-      --silver-blue: #b8e3ff;
-      --text-main: #f2f7ff;
-      --text-sub: #b4cbe4;
+      --bg-abyss: #030916;
+      --bg-deep: #071933;
+      --bg-panel: rgba(8, 23, 48, 0.72);
+      --gold: #f0d78c;
+      --gold-soft: rgba(240, 215, 140, 0.35);
+      --cyan: #8ce8ff;
+      --text-main: #eef6ff;
+      --text-muted: #b6cbe3;
+      --border: rgba(164, 217, 255, 0.22);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-      font-family: "Shippori Mincho", "Noto Serif JP", serif;
-      background: radial-gradient(circle at 50% 0%, #0b264e 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+      font-family: "Shippori Mincho", serif;
+      background: radial-gradient(circle at 50% 0%, #0d2b57 0%, var(--bg-deep) 45%, var(--bg-abyss) 100%);
       color: var(--text-main);
-      line-height: 1.85;
-      overflow-x: hidden;
+      line-height: 1.9;
       min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
     }
 
-    #bgCanvas {
+    #bg-canvas {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 0;
       pointer-events: none;
     }
 
-    .wrapper {
-      position: relative;
-      z-index: 1;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 0 18px 60px;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+      background: rgba(4, 13, 29, 0.72);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .bgm-btn {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-      z-index: 100;
-      background: rgba(6, 22, 48, 0.85);
+    .brand-mini {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
       color: var(--gold);
-      border: 1px solid rgba(245, 216, 142, 0.5);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      font-size: 0.9rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+      border-color: var(--gold-soft);
+      background: rgba(240, 215, 140, 0.08);
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      background: rgba(12, 34, 68, 0.85);
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .pill-btn:hover,
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(240, 215, 140, 0.26), rgba(140, 232, 255, 0.18));
+      box-shadow: 0 0 18px rgba(240, 215, 140, 0.28);
+    }
+
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    .hero-card,
+    .footer-card {
+      background: linear-gradient(180deg, rgba(10, 29, 60, 0.78), rgba(4, 13, 29, 0.86));
+      border: 1px solid var(--gold-soft);
+      border-radius: 26px;
+      padding: 46px 24px;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(140, 232, 255, 0.07);
+      margin-bottom: 34px;
+    }
+
+    .shrine-eyebrow {
+      color: var(--cyan);
+      font-size: 0.85rem;
+      letter-spacing: 0.28em;
+      margin-bottom: 12px;
+    }
+
+    .shrine-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .title-sub {
+      font-size: clamp(1.15rem, 3vw, 1.55rem);
+      letter-spacing: 0.45em;
+      color: var(--cyan);
+      text-shadow: 0 0 22px rgba(140, 232, 255, 0.45);
+    }
+
+    .title-main {
+      font-size: clamp(2.1rem, 6.2vw, 3.35rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      text-shadow: 0 0 28px rgba(240, 215, 140, 0.42);
+    }
+
+    .nameplate {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(6, 19, 41, 0.72);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 24px;
+    }
+
+    .hero-copy {
+      max-width: 640px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 0.97rem;
+    }
+
+    .sns-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .sns-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      padding: 13px 20px;
+      border-radius: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .sns-btn.x-btn {
+      background: linear-gradient(135deg, rgba(240, 215, 140, 0.22), rgba(140, 232, 255, 0.16));
+      border: 1px solid var(--gold);
+      color: var(--gold);
+    }
+
+    .sns-btn.palmu-btn {
+      background: rgba(11, 31, 63, 0.88);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+
+    .sns-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(140, 232, 255, 0.2);
+    }
+
+    section.panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.45rem;
+      color: var(--gold);
+      letter-spacing: 0.18em;
+      margin-bottom: 22px;
+    }
+
+    .lore-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .lore-chip {
+      background: rgba(5, 16, 36, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .lore-chip small {
+      display: block;
+      color: var(--cyan);
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .worship-box {
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .offering-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    .offering-btn {
+      background: rgba(11, 31, 63, 0.85);
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
       border-radius: 999px;
       padding: 8px 16px;
-      font-size: 0.85rem;
       font-family: inherit;
-      letter-spacing: 0.08em;
       cursor: pointer;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 0 18px rgba(100, 190, 255, 0.25);
-      transition: all 0.25s ease;
     }
 
-    .bgm-btn:hover { background: rgba(18, 46, 92, 0.92); transform: translateY(-1px); }
-    .bgm-btn.playing { border-color: var(--silver-blue); color: #fff; box-shadow: 0 0 22px rgba(120, 215, 255, 0.55); }
+    .offering-btn.selected {
+      background: var(--gold);
+      color: #061226;
+      font-weight: 700;
+    }
 
-    .hero, .footer-shrine { text-align: center; padding: 84px 16px 48px; }
-    .hero-sub { font-size: 0.85rem; letter-spacing: 0.28em; color: var(--silver-blue); margin-bottom: 14px; opacity: 0.9; }
-    .shrine-title { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin-bottom: 18px; }
-    .shrine-title .line-top { font-size: 1.55rem; letter-spacing: 0.45em; color: var(--silver-blue); text-indent: 0.45em; text-shadow: 0 0 18px rgba(140, 220, 255, 0.65); }
-    .shrine-title .line-bottom { font-size: clamp(2.1rem, 7vw, 3.1rem); font-weight: 700; letter-spacing: 0.12em; color: var(--gold); text-shadow: 0 0 26px rgba(245, 216, 142, 0.55), 0 2px 12px rgba(0, 0, 0, 0.8); }
-    .hero-role { font-size: 0.95rem; color: var(--text-sub); letter-spacing: 0.14em; margin-bottom: 28px; }
+    .wish-input {
+      width: 100%;
+      min-height: 82px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(4, 13, 29, 0.85);
+      color: var(--text-main);
+      font-family: inherit;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      resize: vertical;
+    }
 
-    .social-stack { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 280px; margin: 0 auto; }
-    .social-btn { display: block; width: 100%; text-align: center; text-decoration: none; padding: 13px 20px; border-radius: 999px; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.1em; transition: all 0.25s ease; backdrop-filter: blur(6px); }
-    .social-btn.x-btn { background: rgba(15, 28, 54, 0.82); color: #ffffff; border: 1px solid rgba(184, 227, 255, 0.55); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
-    .social-btn.palmu-btn { background: linear-gradient(135deg, rgba(245, 216, 142, 0.92), rgba(201, 158, 70, 0.92)); color: #0b1930; border: 1px solid var(--gold); box-shadow: 0 4px 20px rgba(245, 216, 142, 0.3); }
-    .social-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
 
-    section.card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; padding: 28px 22px; margin-bottom: 26px; backdrop-filter: blur(10px); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38); }
-    .sec-title { text-align: center; font-size: 1.35rem; color: var(--gold); letter-spacing: 0.16em; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid rgba(245, 216, 142, 0.28); }
-    .sec-text { font-size: 0.96rem; color: var(--text-main); }
-    .sec-text p + p { margin-top: 12px; }
+    .gold-btn {
+      background: linear-gradient(135deg, #f3dc9b, #cfa74d);
+      color: #071326;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-family: inherit;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(240, 215, 140, 0.28);
+    }
 
-    .worship-box { text-align: center; }
-    .worship-step-text { font-size: 1.05rem; color: var(--silver-blue); min-height: 2.2em; margin: 14px 0 18px; letter-spacing: 0.08em; }
-    .action-btn { background: linear-gradient(135deg, #1b4d89, #0e2e5c); color: var(--gold); border: 1px solid rgba(245, 216, 142, 0.65); border-radius: 999px; padding: 13px 28px; font-size: 1rem; font-family: inherit; letter-spacing: 0.12em; cursor: pointer; transition: all 0.25s ease; box-shadow: 0 0 20px rgba(100, 190, 255, 0.28); }
-    .action-btn:hover { transform: translateY(-2px); box-shadow: 0 0 26px rgba(160, 225, 255, 0.45); }
-    .worship-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .status-note {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(240, 215, 140, 0.1);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      min-height: 52px;
+    }
 
-    .omikuji-result { display: none; margin-top: 22px; padding: 22px 18px; border-radius: 14px; background: rgba(3, 14, 34, 0.85); border: 1px solid rgba(245, 216, 142, 0.45); text-align: left; }
-    .omikuji-rank { text-align: center; font-size: 1.9rem; font-weight: 700; color: var(--gold); letter-spacing: 0.25em; margin-bottom: 10px; }
-    .omikuji-poem { text-align: center; font-size: 0.94rem; color: var(--silver-blue); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px dashed rgba(184, 227, 255, 0.3); }
-    .omikuji-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px; font-size: 0.92rem; }
-    .omikuji-item strong { color: var(--gold); }
+    .omikuji-result {
+      margin-top: 20px;
+      padding: 22px;
+      border-radius: 18px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, rgba(14, 37, 74, 0.9), rgba(5, 15, 33, 0.95));
+      display: none;
+    }
 
-    .norito-box { background: rgba(3, 14, 34, 0.55); border-left: 3px solid var(--gold); padding: 18px; border-radius: 8px; font-size: 0.94rem; line-height: 2; color: #eaf3ff; }
-    .menu-grid { display: grid; gap: 14px; margin-top: 14px; }
-    .menu-item { background: rgba(4, 18, 42, 0.65); border: 1px solid rgba(184, 227, 255, 0.2); border-radius: 12px; padding: 14px 16px; }
-    .menu-item h3 { color: var(--gold); font-size: 1.02rem; margin-bottom: 4px; }
+    .omikuji-result.show {
+      display: block;
+    }
 
-    .schedule-list { list-style: none; display: grid; gap: 8px; }
-    .schedule-list li { display: flex; justify-content: space-between; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px dashed rgba(184, 227, 255, 0.2); font-size: 0.94rem; }
-    .schedule-list .day { color: var(--gold); font-weight: 600; }
+    .omikuji-rank {
+      font-size: 2rem;
+      color: var(--gold);
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      margin-bottom: 8px;
+    }
 
-    .kirakome-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(4, 18, 42, 0.65); border: 1px solid rgba(184, 227, 255, 0.2); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
-    .kirakome-text { font-size: 0.88rem; word-break: break-all; color: #f4f9ff; }
-    .copy-btn { flex-shrink: 0; background: rgba(245, 216, 142, 0.16); color: var(--gold); border: 1px solid rgba(245, 216, 142, 0.45); border-radius: 6px; padding: 6px 12px; font-size: 0.8rem; font-family: inherit; cursor: pointer; }
-    .copy-btn:hover { background: rgba(245, 216, 142, 0.3); }
+    .omikuji-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
 
-    .rules-list { list-style: none; display: grid; gap: 10px; font-size: 0.93rem; }
-    .rules-list li strong { color: var(--gold); }
-    .note { font-size: 0.84rem; color: var(--text-sub); margin-top: 10px; }
-    .copyright { margin-top: 26px; font-size: 0.82rem; color: var(--text-sub); letter-spacing: 0.1em; }
+    .omikuji-item {
+      background: rgba(4, 13, 29, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
 
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(12, 36, 74, 0.95); color: var(--gold); border: 1px solid rgba(245, 216, 142, 0.5); padding: 10px 22px; border-radius: 999px; font-size: 0.88rem; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-    .toast.show { opacity: 1; }
+    .omikuji-item strong {
+      color: var(--cyan);
+      display: block;
+      font-size: 0.78rem;
+    }
+
+    .norito-box {
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      padding: 26px 20px;
+      background: rgba(4, 12, 27, 0.78);
+      text-align: center;
+      white-space: pre-line;
+      font-size: 0.96rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .menu-card {
+      background: rgba(5, 16, 36, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      white-space: pre-line;
+      font-size: 0.9rem;
+    }
+
+    .menu-card h3 {
+      color: var(--gold);
+      font-size: 1.02rem;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .schedule-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .schedule-item {
+      background: rgba(5, 16, 36, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .schedule-item strong {
+      color: var(--gold);
+      display: block;
+    }
+
+    .kirakome-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .kirakome-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(5, 16, 36, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    .copy-btn {
+      background: rgba(240, 215, 140, 0.16);
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rules-list {
+      display: grid;
+      gap: 10px;
+      white-space: pre-line;
+      font-size: 0.92rem;
+    }
+
+    .rule-card {
+      background: rgba(5, 16, 36, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .copyright {
+      margin-top: 22px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+    }
   </style>
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
-  <button id="bgmToggle" class="bgm-btn" type="button">🎵 BGM OFF</button>
+  <canvas id="bg-canvas"></canvas>
 
-  <div class="wrapper">
-    <header class="hero">
-      <p class="hero-sub">VIRTUAL SHRINE</p>
+  <header class="topbar">
+    <div class="brand-mini">
+      <span>深海</span>
+      <span>ミコチ神社⛩️</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#lore">御由緒</a>
+      <a href="#worship">参拝</a>
+      <a href="#omikuji">おみくじ</a>
+      <a href="#norito">祝詞</a>
+      <a href="#tarot">占い</a>
+      <a href="#schedule">営業時間</a>
+      <a href="#rules">参拝ルール</a>
+    </nav>
+    <div class="audio-controls">
+      <button id="bgm-toggle" class="pill-btn" type="button">祭事BGM：OFF</button>
+      <button id="sfx-toggle" class="pill-btn active" type="button">効果音：ON</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-card">
+      <p class="shrine-eyebrow">VIRTUAL SHRINE ・ NEO BRIGHT / PALMU</p>
       <h1 class="shrine-title">
-        <span class="line-top">深海</span>
-        <span class="line-bottom">ミコチ神社⛩️</span>
+        <span class="title-sub">深海</span>
+        <span class="title-main">ミコチ神社⛩️</span>
       </h1>
-      <p class="hero-role">深海の織姫・宝月御瑚都（神主） / NeoBright所属</p>
-      <div class="social-stack">
-        <a class="social-btn x-btn" href="https://x.com/" target="_blank" rel="noopener noreferrer">X（旧Twitter）</a>
-        <a class="social-btn palmu-btn" href="https://palmu.jp/" target="_blank" rel="noopener noreferrer">Palmu 配信枠へ</a>
-      </div>
-    </header>
-
-    <section class="card">
-      <h2 class="sec-title">御由緒・世界観</h2>
-      <div class="sec-text">
-        <p>遥か蒼く静かな深海と、星々が巡る銀河が交わる境目に鎮座する<strong>「深海 ミコチ神社⛩️」</strong>。</p>
-        <p>御祭神の使いである雄大な<strong>蒼銀龍（そうぎんりゅう）</strong>が、願いを込めた<strong>蒼銀の宝珠</strong>を守護しながら、訪れる皆様のご縁と運気を優しく照らします。</p>
-        <p>日々の疲れを癒やし、心を整え、明日へ踏み出す小さな光を受け取るためのバーチャル御神域でございます。</p>
+      <div class="nameplate">神主：宝月 御瑚都（たからづき みこと）</div>
+      <p class="hero-copy">
+        ようこそ、深海の御神域へ。ここは、深海の織姫が守る小さな神社。<br />
+        水龍と銀河に見守られながら、人と人とのご縁を結び、笑顔と癒やしを届ける場所。<br />
+        🌸 自由参拝・初見様大歓迎 ／ 🐉 タロット・オラクルカード占い ／ 🎐 お歌・朗読・自由雑談 ／ 🎊 祭事・特別企画 ／ ⛩️ おみくじ・御守り企画
+      </p>
+      <div class="sns-stack">
+        <a class="sns-btn x-btn" href="https://x.com/tukuyomitsumugi" target="_blank" rel="noopener noreferrer">X（公式アカウント）</a>
+        <a class="sns-btn palmu-btn" href="https://app.palmu.jp/users/9b3f8c753f9e4fb886f6" target="_blank" rel="noopener noreferrer">Palmu（配信ルーム）</a>
       </div>
     </section>
 
-    <section class="card worship-box">
-      <h2 class="sec-title">デジタル参拝</h2>
-      <p class="sec-text">心を静め、順番にボタンを押してお参りください（効果音が鳴ります）。</p>
-      <p id="worshipStatus" class="worship-step-text">まずはお賽銭をお納めください。</p>
-      <div class="worship-btns">
-        <button class="action-btn" type="button" onclick="doWorship('saisen')">① お賽銭</button>
-        <button class="action-btn" type="button" onclick="doWorship('suzu')">② 鈴を鳴らす</button>
-        <button class="action-btn" type="button" onclick="doWorship('hakushu')">③ 二礼二拍手一礼</button>
+    <section id="lore" class="panel">
+      <h2 class="section-title">🌊 御由緒・世界観</h2>
+      <p style="text-align:center; color:var(--text-muted); white-space:pre-line;">
+        創設者・神主：宝月 御瑚都（ミコチ）
+        参拝はいつでも自由。何かを頑張りたい日も、ちょっと疲れてしまった日も、ただ誰かとお話ししたい日も。
+        どうぞお気軽にお立ち寄りください。あなたとのご縁に感謝を込めて。
+      </p>
+      <div class="lore-grid">
+        <div class="lore-chip"><small>守護龍</small>蒼銀龍</div>
+        <div class="lore-chip"><small>御神宝</small>蒼銀の宝珠</div>
+        <div class="lore-chip"><small>世界観</small>深海 × 水龍 × 銀河</div>
       </div>
     </section>
 
-    <section class="card worship-box">
-      <h2 class="sec-title">デジタルおみくじ</h2>
-      <p class="sec-text">深海の蒼銀龍が、今のあなたに必要な御神託をお届けします。</p>
-      <div style="margin-top: 16px;">
-        <button class="action-btn" type="button" onclick="drawOmikuji()">おみくじを引く</button>
-      </div>
-      <div id="omikujiResult" class="omikuji-result">
-        <div id="omikujiRank" class="omikuji-rank"></div>
-        <div id="omikujiPoem" class="omikuji-poem"></div>
-        <div id="omikujiGrid" class="omikuji-grid"></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="sec-title">大祓・開運招福祈願祝詞</h2>
-      <div class="norito-box">
-        掛けまくも畏き　深海ミコチ神社の大前に　恐み恐みも白さく<br />
-        蒼銀龍の清らかなる導きと　蒼銀の宝珠の御光を賜りて<br />
-        参拝せる人々の心の曇りを祓ひ給ひ清め給ひ<br />
-        良きご縁と健やかなる日々　豊かなる実りを授け給へと<br />
-        恐み恐みも白す
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="sec-title">タロット・オラクル占いメニュー</h2>
-      <div class="sec-text">
-        <p>※鑑定は<strong>Palmu配信内のみ</strong>での受付となります。</p>
-        <div class="menu-grid">
-          <div class="menu-item">
-            <h3>🌙 簡易1枚引き（ワンオラクル）</h3>
-            <p>今日の運勢やちょっとした迷いに。一言メッセージをお届けします。</p>
-          </div>
-          <div class="menu-item">
-            <h3>✨ しっかり鑑定（3枚引き＋補足）</h3>
-            <p>恋愛・人間関係・お仕事・これからの流れを丁寧に紐解きます。</p>
-          </div>
-          <div class="menu-item">
-            <h3>🎁 特典・無料枠周り占い</h3>
-            <p>配信内の企画や条件達成時など、特別なタイミングでご案内しております。</p>
-          </div>
+    <section id="worship" class="panel">
+      <h2 class="section-title">⛩️ デジタル参拝</h2>
+      <div class="worship-box">
+        <p style="color:var(--text-muted);">お賽銭を選び、願い事を込めて「二礼二拍手一礼」をお奉げください。</p>
+        <div class="offering-row" id="offering-row">
+          <button class="offering-btn selected" data-amount="5円（ご縁）" type="button">5円（ご縁）</button>
+          <button class="offering-btn" data-amount="50円（五重の縁）" type="button">50円</button>
+          <button class="offering-btn" data-amount="500円（大願）" type="button">500円</button>
+          <button class="offering-btn" data-amount="蒼銀の宝珠（無償）" type="button">宝珠奉納</button>
         </div>
-        <p class="note">※生死・ギャンブル・医療や法務の専門判断に関する内容は占えませんのでご了承ください。</p>
+        <textarea id="wish-input" class="wish-input" placeholder="願い事やご挨拶をお書きください（任意）"></textarea>
+        <div class="action-row">
+          <button id="pray-btn" class="gold-btn" type="button">鈴を鳴らして参拝する</button>
+        </div>
+        <div id="pray-status" class="status-note">深海の静寂の中、いつでも参拝をお待ちしております。</div>
       </div>
     </section>
 
-    <section class="card">
-      <h2 class="sec-title">営業時間・スケジュール</h2>
-      <ul class="schedule-list">
-        <li><span class="day">月曜日</span><span>12:00〜15:00 / 18:00〜21:00</span></li>
-        <li><span class="day">火曜日</span><span>12:00〜15:00 / 19:00〜22:00</span></li>
-        <li><span class="day">水曜日 ☆頑張る日☆</span><span>12:00〜24:00</span></li>
-        <li><span class="day">木曜日</span><span>12:00〜13:00</span></li>
-        <li><span class="day">金曜日</span><span>18:00〜24:00</span></li>
-        <li><span class="day">土曜日 ☆頑張る日☆</span><span>12:00〜24:00</span></li>
-        <li><span class="day">日曜日</span><span>12:00〜18:00</span></li>
-      </ul>
-      <p class="note">※不定休・ゲリラ配信あり。最新情報はXをご確認ください。</p>
-    </section>
-
-    <section class="card">
-      <h2 class="sec-title">キラコメ集（ワンクリックコピー）</h2>
-      <p class="sec-text">配信を一緒に盛り上げてくださる時に、ぜひお使いください✨</p>
-      <div class="kirakome-item">
-        <span class="kirakome-text">°˖✧ 🫧 🐉 深海ミコチ神社 ⛩️ ✨ 宝珠に願いを ✧˖°</span>
-        <button class="copy-btn" type="button" onclick="copyText(this)">コピー</button>
-      </div>
-      <div class="kirakome-item">
-        <span class="kirakome-text">🌊 ☆°˖ 蒼銀龍 ✧ 開運招福 ✧ 御瑚都様 ˖°☆ 💎</span>
-        <button class="copy-btn" type="button" onclick="copyText(this)">コピー</button>
-      </div>
-      <div class="kirakome-item">
-        <span class="kirakome-text">⋆⸜ ⛩️ ⸝⋆ 運気上昇 ✧ 宝船 ✧ ミコチ神社 ⋆⸜ 🌊 ⸝⋆</span>
-        <button class="copy-btn" type="button" onclick="copyText(this)">コピー</button>
+    <section id="omikuji" class="panel">
+      <h2 class="section-title">🎴 デジタルおみくじ（全項目）</h2>
+      <div class="worship-box">
+        <button id="draw-omikuji-btn" class="gold-btn" type="button">御神籤を引く</button>
+        <div id="omikuji-result" class="omikuji-result">
+          <div id="omikuji-rank" class="omikuji-rank">大吉</div>
+          <p id="omikuji-poem" style="text-align:center; color:var(--text-muted); margin-bottom:12px;"></p>
+          <div id="omikuji-grid" class="omikuji-grid"></div>
+        </div>
       </div>
     </section>
 
-    <section class="card">
-      <h2 class="sec-title">神社の決まり・参拝ルール</h2>
-      <ul class="rules-list">
-        <li><strong>第一条：</strong>皆様が穏やかに過ごせるよう、思いやりのある言葉でお過ごしください。</li>
-        <li><strong>第二条：</strong>他のリスナー様への攻撃・マウント・過度な詮索はお控えください。</li>
-        <li><strong>第三条：</strong>配信の雰囲気を乱すコメントや荒らし行為はご遠慮ください。</li>
-        <li><strong>第四条：</strong>個人情報やプライバシーに関わる発言は禁止といたします。</li>
-        <li><strong>第五条：</strong>他枠様の宣伝や過度な話題の独占はお控えください。</li>
-        <li><strong>第六条：</strong>占い結果の受け止め方はご自身の心を大切になさってください。</li>
-        <li><strong>第七条：</strong>深海ミコチ神社のひとときを、どうぞ楽しくご参拝ください。</li>
-      </ul>
+    <section id="norito" class="panel">
+      <h2 class="section-title">📜 大祓・開運招福祈願祝詞</h2>
+      <div class="norito-box">掛けまくも、畏き。
+
+深海なる、ミコチ神社に集いし、
+すべての参拝者と、
+縁ある人々のために、
+ここに祈りを捧げ奉る。
+
+今日までに積もりし、
+諸々の悩み、悲しみ、迷い、
+心に抱きし穢れを、
+祓い清め給い、
+清き心へと導き給え。
+
+災いを遠ざけ、
+病なく、健やかに、
+日々穏やかに過ごせますように。
+
+良き縁に恵まれ、
+人と人との繋がりが、
+温かく、末永く続きますように。
+
+願いある者には、願いの道を。
+夢追う者には、進む力を。
+挑む者には、成就への導きを。
+
+そして、ここに集うすべての者に、
+笑顔と幸と、
+明日への希望を授け給え。
+
+深き海の如く、
+広き心を持ち、
+星の如く輝き、
+互いを思いやる縁が、
+この場所に満ち溢れんことを。
+
+祓い給え。
+清め給え。
+守り給え。
+幸え給え。
+
+恐み、恐みも、白す。</div>
     </section>
 
-    <footer class="footer-shrine">
+    <section id="tarot" class="panel">
+      <h2 class="section-title">🔮 タロット・オラクル占いメニュー</h2>
+      <div class="menu-grid">
+        <div class="menu-card">
+          <h3>① しろふわくんオラクルカード占い</h3>
+          ・1枚引き（5分）300c
+          ・3枚引き（10分）800c
+        </div>
+        <div class="menu-card">
+          <h3>② 𝒌𝒆𝒊𝒌𝒐´s Moonオラクルカード占い</h3>
+          ・1枚引き（5分）500c
+        </div>
+        <div class="menu-card">
+          <h3>③ 光の龍神オラクルカード占い</h3>
+          ・1枚引き（5分）1000c
+        </div>
+        <div class="menu-card">
+          <h3>④ 大アルカナデッキカードタロット占い</h3>
+          ※オラクルカード無し
+          ・1枚引き（5分）200c
+          ・3枚引き（10分）500c
+          ・補足1枚 100c
+          ・オラクル1枚 300c〜1000c
+        </div>
+        <div class="menu-card">
+          <h3>⑤ フルデッキタロットカード占い</h3>
+          ※オラクルカード無し
+          ・1枚引き（5分）500c
+          ・3枚引き（10分）1,000c
+          ・補足1枚 200c
+          ・オラクル1枚 300c〜1000c
+        </div>
+        <div class="menu-card">
+          <h3>⑥ じっくり深掘り鑑定パック</h3>
+          ※フルデッキタロットカード使用
+          ※全パック根掘り葉掘り補足付き
+          【オラクルカード1枚込み】
+          ・30分パック 3,000c / 1時間パック 5,000c
+          【オラクルカード3枚込み】
+          ・30分パック 5,000c / 1時間パック 10,000c
+          🎁 30分〜1時間パック特典：ミコチ神社のお守り画像プレゼント♡
+        </div>
+      </div>
+      <div class="menu-grid" style="margin-top:14px;">
+        <div class="menu-card">
+          <h3>🏃‍♀🌟✨ 枠周り道中・無料占い</h3>
+          貴方の枠で突然占っても良いですか😎
+          無料で貴方の配信枠にて占いさせて頂きます🃏
+          気軽にお声掛け下さい❣️
+          📍受付：Palmu配信内のみ
+        </div>
+        <div class="menu-card">
+          <h3>⚠️ 占えない、出来ない事</h3>
+          生死、医療に当てはまる事
+          宝くじ含めたギャンブル予測
+          霊視含めた特殊占いetc…
+          ※当たるも八卦当たらぬも八卦
+          可能性、サポートアドバイス、お守りとして受け取って下さい👏
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule" class="panel">
+      <h2 class="section-title">⛩️ 営業時間・キラコメ集</h2>
+      <div class="schedule-list">
+        <div class="schedule-item"><strong>月曜日</strong>昼12時〜15時 / 夜18時〜21時</div>
+        <div class="schedule-item"><strong>火曜日</strong>昼12時〜15時 / 夜19時〜22時</div>
+        <div class="schedule-item"><strong>水曜日 ☆頑張る日☆</strong>昼12時〜日跨ぎ0時</div>
+        <div class="schedule-item"><strong>木曜日</strong>昼12時〜13時 / 夜休み</div>
+        <div class="schedule-item"><strong>金曜日</strong>昼休み / 夜18時〜日跨ぎ0時</div>
+        <div class="schedule-item"><strong>土曜日 ☆頑張る日☆</strong>昼12時〜日跨ぎ0時</div>
+        <div class="schedule-item"><strong>日曜日</strong>昼12時〜夜18時</div>
+        <div class="schedule-item"><strong>備考</strong>不定期休み有・各曜日時ゲリラ配信有</div>
+      </div>
+      <div class="kirakome-list" id="kirakome-list"></div>
+    </section>
+
+    <section id="rules" class="panel">
+      <h2 class="section-title">🌸 神社の決まり・参拝ルール</h2>
+      <div class="rules-list">
+        <div class="rule-card">【第一条】自由参拝：参拝はいつでも自由！ご挨拶だけでも、お話だけでも大歓迎です。</div>
+        <div class="rule-card">【第二条】みんな平等：初見様・常連様を問わず、すべての参拝者を大切にします。誰もが気軽に立ち寄れる神社を目指します。</div>
+        <div class="rule-card">【第三条】奉納について：ギフト・応援はすべて任意です。無理な課金やギフトの強要は禁止！お気持ちだけでも十分嬉しい奉納です。</div>
+        <div class="rule-card">【第四条】迷惑行為の禁止：誹謗中傷・暴言・荒らし・過度な干渉は禁止です。他の参拝者への迷惑行為もご遠慮ください。</div>
+        <div class="rule-card">【第五条】ご縁を大切に：他の配信者様や参拝者様への敬意と思いやりを忘れずに。楽しく温かい交流をお願いいたします。</div>
+        <div class="rule-card">【第六条】占いについて：タロット・オラクルカードは、楽しみや気づきを得るためのものです。占いの結果を絶対的なものとせず、最後はご自身の判断を大切にしてください。</div>
+        <div class="rule-card">【第七条】神社の平穏：神社の雰囲気を乱す行為や、他の方が不快になる言動はお控えください。必要に応じて神主ミコチより注意・対応を行います。</div>
+      </div>
+    </section>
+
+    <footer class="footer-card">
+      <p class="shrine-eyebrow">DEEP SEA SANCTUARY</p>
       <div class="shrine-title">
-        <span class="line-top">深海</span>
-        <span class="line-bottom">ミコチ神社⛩️</span>
+        <span class="title-sub">深海</span>
+        <span class="title-main">ミコチ神社⛩️</span>
       </div>
-      <div class="social-stack" style="margin-top: 22px;">
-        <a class="social-btn x-btn" href="https://x.com/" target="_blank" rel="noopener noreferrer">X（旧Twitter）</a>
-        <a class="social-btn palmu-btn" href="https://palmu.jp/" target="_blank" rel="noopener noreferrer">Palmu 配信枠へ</a>
+      <div class="nameplate">神主：宝月 御瑚都（たからづき みこと）</div>
+      <div class="sns-stack">
+        <a class="sns-btn x-btn" href="https://x.com/tukuyomitsumugi" target="_blank" rel="noopener noreferrer">X（公式アカウント）</a>
+        <a class="sns-btn palmu-btn" href="https://app.palmu.jp/users/9b3f8c753f9e4fb886f6" target="_blank" rel="noopener noreferrer">Palmu（配信ルーム）</a>
       </div>
-      <p class="copyright">&copy; 深海 ミコチ神社⛩️ / 宝月御瑚都</p>
+      <p class="copyright">© 深海 / ミコチ神社⛩️ — 宝月 御瑚都</p>
     </footer>
-  </div>
-
-  <div id="toast" class="toast">コピーしました✨</div>
+  </main>
 
   <script>
-    let audioCtx = null, bgmPlaying = false, bgmTimer = null, bgmStep = 0;
-
-    function ensureAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-    }
-
-    function playFlute(freq, duration = 0.85, vol = 0.06) {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator(), vib = audioCtx.createOscillator(), vibGain = audioCtx.createGain(), gain = audioCtx.createGain();
-      osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
-      vib.frequency.setValueAtTime(5.2, now); vibGain.gain.setValueAtTime(freq * 0.012, now);
-      vib.connect(vibGain); vibGain.connect(osc.frequency);
-      gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(vol, now + 0.08); gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); vib.start(now); osc.stop(now + duration + 0.05); vib.stop(now + duration + 0.05);
-    }
-
-    function playTaiko(vol = 0.16) {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = "sine"; osc.frequency.setValueAtTime(118, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.28);
-      gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.45);
-    }
-
-    function playBell(vol = 0.045) {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      [2120, 2860, 3420].forEach((f, i) => {
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(f, now + i * 0.018);
-        gain.gain.setValueAtTime(vol, now + i * 0.018); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45 + i * 0.05);
-        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now + i * 0.018); osc.stop(now + 0.55 + i * 0.05);
+    // Kirakome copy
+    const kirakomeItems = [
+      "⛩️🌊 深海の織姫・宝月御瑚都 🌊⛩️",
+      "🐉✨ 七福招来！龍神招福！ ✨🐉",
+      "🚢💎 宝船出航！万福満載！ 💎🚢",
+      "🌸💕 良縁成就！心願成就！ 💕🌸",
+      "💰🎊 金運財運！大吉招来！ 🎊💰",
+      "🌈✨ あなたに幸運の大波到来！ ✨🌈"
+    ];
+    const kList = document.getElementById("kirakome-list");
+    kirakomeItems.forEach((text) => {
+      const row = document.createElement("div");
+      row.className = "kirakome-row";
+      const span = document.createElement("span");
+      span.textContent = text;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.textContent = "コピー";
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "完了✨";
+          setTimeout(() => (btn.textContent = "コピー"), 1500);
+        } catch {
+          btn.textContent = "選択可";
+        }
       });
-    }
-
-    function playClap() {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const bufferSize = audioCtx.sampleRate * 0.12, buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate), data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
-      const noise = audioCtx.createBufferSource(); noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = 1100;
-      const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.28, now);
-      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); noise.start(now);
-    }
-
-    const melody = [587.33, 622.25, 0, 783.99, 880.0, 0, 783.99, 622.25, 587.33, 0, 523.25, 587.33, 622.25, 0, 0, 0];
-    function bgmTick() {
-      if (!bgmPlaying) return;
-      const note = melody[bgmStep % melody.length];
-      if (note > 0) playFlute(note, 0.9, 0.05);
-      if (bgmStep % 4 === 0) playTaiko(0.14);
-      if (bgmStep % 8 === 4) playBell(0.035);
-      bgmStep++;
-    }
-
-    document.getElementById("bgmToggle").addEventListener("click", () => {
-      ensureAudio();
-      const btn = document.getElementById("bgmToggle");
-      bgmPlaying = !bgmPlaying;
-      if (bgmPlaying) {
-        btn.textContent = "🔊 BGM ON"; btn.classList.add("playing");
-        bgmTick(); bgmTimer = setInterval(bgmTick, 620);
-      } else {
-        btn.textContent = "🎵 BGM OFF"; btn.classList.remove("playing");
-        clearInterval(bgmTimer);
-      }
+      row.append(span, btn);
+      kList.appendChild(row);
     });
 
-    function doWorship(type) {
-      const status = document.getElementById("worshipStatus");
-      if (type === "saisen") {
-        playBell(0.03); status.textContent = "お賽銭を納めました。次は「② 鈴を鳴らす」を押してください。";
-      } else if (type === "suzu") {
-        playBell(0.08); setTimeout(() => playBell(0.06), 180);
-        status.textContent = "清らかな鈴の音が深海に響きました。次は「③ 二礼二拍手一礼」です。";
-      } else if (type === "hakushu") {
-        playClap(); setTimeout(playClap, 260);
-        status.textContent = "二礼二拍手一礼、ご参拝ありがとうございました✨ 願いが蒼銀龍に届きました。";
+    // Web Audio: Flute, Kagura Bell, Taiko + SFX
+    let audioCtx = null;
+    let sfxEnabled = true;
+    let bgmEnabled = false;
+    let bgmTimer = null;
+    let stepIndex = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
       }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
     }
 
-    const omikujiData = [
-      { rank: "大吉", poem: "深き海より昇る蒼銀の龍、天の川を渡りて大いなる福をもたらす。", items: { "願事": "思いがけぬ良き助けがあり、大きく叶います。", "恋愛": "素直な想いが相手に深く届く時。誠実さが鍵。", "待人": "近いうちに嬉しい知らせと共に訪れます。", "仕事": "これまでの努力が華やかに実を結びます。", "金運": "流れが上向き、豊かな巡りが訪れます。", "健康": "心身ともに健やか。休息も大切に。", "学業": "集中力が増し、目標に近づけます。" } },
-      { rank: "中吉", poem: "静かな水面に月影映り、焦らず歩めば道は自然と開ける。", items: { "願事": "順序を守り丁寧に取り組めば叶います。", "恋愛": "穏やかな距離感で信頼が深まります。", "待人": "少し遅れますが、確かに向かっています。", "仕事": "周囲との協力で良い結果が生まれます。", "金運": "計画的な使い方が福を呼び込みます。", "健康": "睡眠をしっかりとれば安定します。", "学業": "基礎を見返すことで力がつきます。" } },
-      { rank: "小吉", poem: "星屑の瞬きひとつ、小さな幸せを見逃さずに拾い集めよ。", items: { "願事": "すぐには叶わずとも、着実に近づいています。", "恋愛": "何気ない一言が心を近づけるきっかけに。", "待人": "連絡を待つより自分から声をかけてみて。", "仕事": "コツコツ続ける姿勢が信頼に繋がります。", "金運": "大きな出費は控え、守りを固める時。", "健康": "冷えに気をつけ、温かい飲み物を。", "学業": "短時間でも毎日続けると吉。" } },
-      { rank: "吉", poem: "深海の波紋はやがて岸へ届き、新しき縁を運ぶ。", items: { "願事": "心を落ち着けて願えば道が見えてきます。", "恋愛": "焦らず自然体でいることが一番の魅力に。", "待人": "思いがけない場所で良い出会いあり。", "仕事": "新しい工夫を試すのに良い日です。", "金運": "小さな臨時収入や得があるかも。", "健康": "軽いストレッチで気分もすっきり。", "学業": "得意分野から取り組むと波に乗れます。" } },
-      { rank: "末吉", poem: "今はまだ夜明け前、深き静寂の中で力を蓄える時なり。", items: { "願事": "時期を待てば良い方向へ転じます。", "恋愛": "相手の本心を急がず見守ると吉。", "待人": "今は来ずとも、忘れられてはいません。", "仕事": "確認作業を丁寧にすれば失敗を防げます。", "金運": "衝動買いに注意すれば安定します。", "健康": "無理をせず早めに休むことが大切です。", "学業": "わからない所は素直に聞くと進みます。" } },
-      { rank: "凶", poem: "嵐は過ぎ去るために来る。心を整え、身軽になれば運は再び開く。", items: { "願事": "今は控え、まず足元を整えましょう。", "恋愛": "言葉の行き違いに注意。落ち着いた対話を。", "待人": "今日は訪れにくい日。気長に待ちましょう。", "仕事": "大きな決断は先延ばしにするのが賢明。", "金運": "節約と慎重な判断で難を逃れます。", "健康": "疲れが溜まりやすい時。十分な休養を。", "学業": "復習に徹することで次の飛躍に備えて。" } }
+    function playBell(freq = 1760, duration = 1.1, gainVal = 0.08) {
+      if (!sfxEnabled) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [1, 1.48, 2.13].forEach((mult, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * mult, now);
+        gain.gain.setValueAtTime(gainVal / (idx + 1), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration / (idx * 0.4 + 1));
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      });
+    }
+
+    function playTaiko(timeOffset = 0, strength = 0.25) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + timeOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.45);
+      gain.gain.setValueAtTime(strength, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    }
+
+    function playFlute(freq, duration = 1.4, gainVal = 0.045) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    const scaleFreqs = [587.33, 659.25, 783.99, 880.0, 1046.5, 880.0, 783.99, 587.33];
+    function startBgm() {
+      stopBgm();
+      ensureAudio();
+      bgmEnabled = true;
+      document.getElementById("bgm-toggle").textContent = "祭事BGM：ON";
+      document.getElementById("bgm-toggle").classList.add("active");
+      const tick = () => {
+        if (!bgmEnabled) return;
+        const note = scaleFreqs[stepIndex % scaleFreqs.length];
+        playFlute(note, 1.5, 0.04);
+        if (stepIndex % 4 === 0) playTaiko(0, 0.14);
+        if (stepIndex % 4 === 2) playTaiko(0, 0.08);
+        if (stepIndex % 8 === 6) {
+          const prevSfx = sfxEnabled;
+          sfxEnabled = true;
+          playBell(2093, 0.7, 0.03);
+          sfxEnabled = prevSfx;
+        }
+        stepIndex++;
+        bgmTimer = setTimeout(tick, 680);
+      };
+      tick();
+    }
+
+    function stopBgm() {
+      bgmEnabled = false;
+      clearTimeout(bgmTimer);
+      const btn = document.getElementById("bgm-toggle");
+      btn.textContent = "祭事BGM：OFF";
+      btn.classList.remove("active");
+    }
+
+    document.getElementById("bgm-toggle").addEventListener("click", () => {
+      if (bgmEnabled) stopBgm();
+      else startBgm();
+    });
+
+    document.getElementById("sfx-toggle").addEventListener("click", (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.currentTarget.textContent = `効果音：${sfxEnabled ? "ON" : "OFF"}`;
+      e.currentTarget.classList.toggle("active", sfxEnabled);
+      if (sfxEnabled) playBell(1760, 0.7, 0.07);
+    });
+
+    // Offering & Worship
+    let selectedOffering = "5円（ご縁）";
+    document.querySelectorAll(".offering-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".offering-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedOffering = btn.dataset.amount;
+        playBell(1567.98, 0.5, 0.05);
+      });
+    });
+
+    document.getElementById("pray-btn").addEventListener("click", () => {
+      playBell(1975.53, 1.3, 0.09);
+      playTaiko(0.35, 0.16);
+      const wish = document.getElementById("wish-input").value.trim();
+      const status = document.getElementById("pray-status");
+      status.textContent = wish
+        ? `「${selectedOffering}」を奉納いたしました。願い「${wish}」が蒼銀龍に届きました✨`
+        : `「${selectedOffering}」を奉納いたしました。二礼二拍手一礼、良きご縁が巡りますように⛩️`;
+    });
+
+    // Omikuji (All categories)
+    const ranks = ["大吉", "中吉", "小吉", "吉", "末吉", "凶"];
+    const poems = [
+      "深海の潮が満ち、蒼銀の宝珠が静かに輝きを増す時。",
+      "水龍の尾びれが星屑を払い、新しい扉が開かれる。",
+      "焦らずともよし。波のリズムに身を委ねれば道は拓ける。"
     ];
+    const fortunes = {
+      全体運: ["最高潮の追い風", "穏やかな上昇気流", "着実な前進", "整える好機", "小さな幸の積み重ね", "慎重さが吉を呼ぶ"],
+      恋愛運: ["運命的な共鳴", "優しい気配りが鍵", "素直な言葉で距離縮まる", "自然体で魅力発揮", "焦らず見守る時期", "境界線を大切に"],
+      金運: ["巡り合わせ良好", "必要なものが集まる", "計画的な投資が吉", "お守り効果あり", "無駄を省いて貯蓄", "今は守りを固める時"],
+      縁結び: ["良縁の波が到来", "紹介や再会に暗示", "温かい絆が深まる", "ご縁の整理で調和", "誠実さが信頼に", "無理な追及は控えて"],
+      魔除け: ["蒼銀の結界が守護", "強い浄化作用あり", "距離感の調整で安泰", "睡眠と休息で回復", "言葉遣いが盾になる", "深呼吸で心を鎮めて"],
+      配信運: ["新規・常連ともに好調", "企画や占いが好評", "心地よい空気感", "マイペースで伸びる", "ゲリラ枠にツキ", "無理せず体調優先で"],
+      健康運: ["気力充実", "温活と水分補給が吉", "肩の力を抜いて", "規則正しいリズム", "目の疲れを癒やす", "早めの休息を"],
+      ラッキーアイテム: ["蒼銀の勾玉", "真珠のチャーム", "深海ブルーのハンカチ", "星形の栞", "温かい白湯", "水晶のさざれ石"]
+    };
 
-    function drawOmikuji() {
-      playBell(0.06);
-      const res = omikujiData[Math.floor(Math.random() * omikujiData.length)];
-      document.getElementById("omikujiRank").textContent = res.rank;
-      document.getElementById("omikujiPoem").textContent = res.poem;
-      const grid = document.getElementById("omikujiGrid");
+    document.getElementById("draw-omikuji-btn").addEventListener("click", () => {
+      playBell(2093, 1.1, 0.08);
+      const rankIdx = Math.floor(Math.random() * ranks.length);
+      const rank = ranks[rankIdx];
+      const poem = poems[Math.floor(Math.random() * poems.length)];
+      const grid = document.getElementById("omikuji-grid");
       grid.innerHTML = "";
-      Object.entries(res.items).forEach(([k, v]) => {
-        const div = document.createElement("div");
-        div.className = "omikuji-item";
-        div.innerHTML = `<strong>【${k}】</strong> ${v}`;
-        grid.appendChild(div);
+      Object.entries(fortunes).forEach(([label, list]) => {
+        const card = document.createElement("div");
+        card.className = "omikuji-item";
+        const val = list[Math.min(list.length - 1, Math.floor(Math.random() * list.length))];
+        card.innerHTML = `<strong>${label}</strong>${val}`;
+        grid.appendChild(card);
       });
-      document.getElementById("omikujiResult").style.display = "block";
-    }
+      document.getElementById("omikuji-rank").textContent = rank;
+      document.getElementById("omikuji-poem").textContent = poem;
+      document.getElementById("omikuji-result").classList.add("show");
+    });
 
-    function copyText(btn) {
-      const text = btn.previousElementSibling.textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        const toast = document.getElementById("toast");
-        toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 1800);
-      });
-    }
-
-    const canvas = document.getElementById("bgCanvas"), ctx = canvas.getContext("2d");
-    let w = 0, h = 0;
-    const stars = Array.from({ length: 130 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.3, p: Math.random() * Math.PI * 2 }));
-    const bubbles = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2.8 + 0.8, s: Math.random() * 0.0004 + 0.00018 }));
-    const ripples = [];
-    setInterval(() => {
-      if (ripples.length < 4) ripples.push({ x: Math.random() * w, y: Math.random() * h, r: 8, maxR: 120 + Math.random() * 140, alpha: 0.35 });
-    }, 2400);
-
-    const NODES = 112;
-    const dragon = Array.from({ length: NODES }, () => ({ x: 0, y: 0 }));
+    // Background Canvas: Aurora + Ripples/Bubbles + Milky Way + 112-node Majestic Dragon
+    const canvas = document.getElementById("bg-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = 0, height = 0, dpr = 1;
 
     function resize() {
-      w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight;
-      for (let i = 0; i < NODES; i++) { dragon[i].x = w * 0.5 - i * 8; dragon[i].y = h * 0.4; }
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener("resize", resize); resize();
+    window.addEventListener("resize", resize);
+    resize();
+
+    const stars = Array.from({ length: 140 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.6 + 0.4,
+      tw: Math.random() * Math.PI * 2,
+      sp: 0.008 + Math.random() * 0.02
+    }));
+
+    const bubbles = Array.from({ length: 34 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 4 + 1.2,
+      speed: 0.0004 + Math.random() * 0.0009,
+      drift: Math.random() * Math.PI * 2
+    }));
+
+    const ripples = Array.from({ length: 5 }, (_, i) => ({
+      x: (0.2 + i * 0.16),
+      y: (0.25 + (i % 3) * 0.24),
+      radius: i * 45,
+      maxRadius: 240
+    }));
+
+    const NODE_COUNT = 112;
+    const spine = Array.from({ length: NODE_COUNT }, (_, i) => ({
+      x: width * 0.5 - i * 8,
+      y: height * 0.45
+    }));
 
     let t = 0;
-    function draw() {
-      t += 0.012; ctx.clearRect(0, 0, w, h);
-      const aur = ctx.createLinearGradient(0, 0, w, h * 0.7);
-      aur.addColorStop(0, "rgba(25, 95, 165, 0.22)"); aur.addColorStop(0.5, "rgba(95, 195, 255, 0.10)"); aur.addColorStop(1, "rgba(245, 216, 142, 0.06)");
-      ctx.fillStyle = aur; ctx.fillRect(0, 0, w, h);
+    function drawBackground() {
+      t += 0.008;
+      ctx.clearRect(0, 0, width, height);
 
-      stars.forEach(st => {
-        const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2 + st.p));
-        ctx.fillStyle = `rgba(215, 240, 255, ${a})`;
-        ctx.beginPath(); ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2); ctx.fill();
+      // 1. Aurora & deep sea light beams
+      const auroraGrad = ctx.createLinearGradient(0, 0, width, height * 0.7);
+      auroraGrad.addColorStop(0, "rgba(28, 120, 175, 0.14)");
+      auroraGrad.addColorStop(0.5, "rgba(110, 220, 255, 0.08)");
+      auroraGrad.addColorStop(1, "rgba(240, 215, 140, 0.06)");
+      ctx.fillStyle = auroraGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, height * 0.25);
+      for (let x = 0; x <= width; x += 60) {
+        const y = height * 0.22 + Math.sin(x * 0.004 + t * 1.4) * 65;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(width, height * 0.55);
+      ctx.lineTo(0, height * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. Milky Way & stars
+      stars.forEach((s) => {
+        s.tw += s.sp;
+        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.tw));
+        ctx.fillStyle = `rgba(220, 245, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+        ctx.fill();
       });
 
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i]; rp.r += 0.65; rp.alpha -= 0.0012;
-        if (rp.alpha <= 0 || rp.r > rp.maxR) { ripples.splice(i, 1); continue; }
-        ctx.strokeStyle = `rgba(170, 225, 255, ${rp.alpha})`; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
-      }
-
-      bubbles.forEach(b => {
-        b.y -= b.s; if (b.y < -0.02) { b.y = 1.02; b.x = Math.random(); }
-        ctx.strokeStyle = "rgba(180, 230, 255, 0.25)"; ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.arc(b.x * w + Math.sin(t * 2 + b.x * 10) * 6, b.y * h, b.r, 0, Math.PI * 2); ctx.stroke();
+      // 2. Ripples & rising bubbles
+      ripples.forEach((rp) => {
+        rp.radius += 0.45;
+        if (rp.radius > rp.maxRadius) {
+          rp.radius = 8;
+          rp.x = 0.15 + Math.random() * 0.7;
+          rp.y = 0.15 + Math.random() * 0.7;
+        }
+        const alpha = (1 - rp.radius / rp.maxRadius) * 0.18;
+        ctx.strokeStyle = `rgba(140, 232, 255, ${alpha})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(rp.x * width, rp.y * height, rp.radius, 0, Math.PI * 2);
+        ctx.stroke();
       });
 
-      const hx = w * 0.5 + Math.cos(t * 0.42) * w * 0.36, hy = h * 0.45 + Math.sin(t * 0.84) * h * 0.24;
-      dragon[0].x += (hx - dragon[0].x) * 0.08; dragon[0].y += (hy - dragon[0].y) * 0.08;
-      const segLen = Math.min(w, h) * 0.012 + 4.5;
-      for (let i = 1; i < NODES; i++) {
-        const dx = dragon[i - 1].x - dragon[i].x, dy = dragon[i - 1].y - dragon[i].y, dist = Math.hypot(dx, dy) || 1;
-        dragon[i].x = dragon[i - 1].x - (dx / dist) * segLen; dragon[i].y = dragon[i - 1].y - (dy / dist) * segLen;
+      bubbles.forEach((b) => {
+        b.y -= b.speed;
+        b.drift += 0.02;
+        if (b.y < -0.05) {
+          b.y = 1.05;
+          b.x = Math.random();
+        }
+        ctx.strokeStyle = "rgba(185, 242, 255, 0.28)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(b.x * width + Math.sin(b.drift) * 10, b.y * height, b.r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // 4. Majestic 112-node 蒼銀龍
+      const headTargetX = width * 0.5 + Math.cos(t * 0.85) * (width * 0.36);
+      const headTargetY = height * 0.46 + Math.sin(t * 1.45) * (height * 0.24);
+      spine[0].x += (headTargetX - spine[0].x) * 0.08;
+      spine[0].y += (headTargetY - spine[0].y) * 0.08;
+
+      const spacing = Math.max(6.5, Math.min(13, width / 110));
+      for (let i = 1; i < NODE_COUNT; i++) {
+        const prev = spine[i - 1];
+        const curr = spine[i];
+        const dx = curr.x - prev.x;
+        const dy = curr.y - prev.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const wave = Math.sin(t * 3.2 - i * 0.14) * 1.1;
+        curr.x = prev.x + (dx / dist) * spacing;
+        curr.y = prev.y + (dy / dist) * spacing + wave * 0.35;
       }
 
-      ctx.save(); ctx.lineCap = "round";
-      for (let i = NODES - 1; i > 0; i--) {
-        const ratio = 1 - i / NODES, radius = 2 + Math.sin(ratio * Math.PI) * 18;
-        ctx.strokeStyle = `rgba(145, 220, 255, ${0.06 + ratio * 0.22})`; ctx.lineWidth = radius * 1.4;
-        ctx.beginPath(); ctx.moveTo(dragon[i].x, dragon[i].y); ctx.lineTo(dragon[i - 1].x, dragon[i - 1].y); ctx.stroke();
-        ctx.strokeStyle = `rgba(235, 248, 255, ${0.04 + ratio * 0.16})`; ctx.lineWidth = radius * 0.55;
-        ctx.beginPath(); ctx.moveTo(dragon[i].x, dragon[i].y); ctx.lineTo(dragon[i - 1].x, dragon[i - 1].y); ctx.stroke();
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      for (let i = 0; i < NODE_COUNT - 1; i++) {
+        const p1 = spine[i];
+        const p2 = spine[i + 1];
+        const ratio = 1 - i / NODE_COUNT;
+        const thickness = Math.max(2, ratio * 28);
+        ctx.strokeStyle = `rgba(140, 232, 255, ${0.06 + ratio * 0.18})`;
+        ctx.lineWidth = thickness;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        if (i % 4 === 0) {
+          ctx.strokeStyle = `rgba(240, 215, 140, ${0.08 + ratio * 0.22})`;
+          ctx.lineWidth = Math.max(1.2, ratio * 8);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y - thickness * 0.45);
+          ctx.lineTo(p1.x - 10 * ratio, p1.y - thickness * 1.15);
+          ctx.stroke();
+        }
       }
 
-      const head = dragon[0], neck = dragon[3], ang = Math.atan2(head.y - neck.y, head.x - neck.x);
-      ctx.translate(head.x, head.y); ctx.rotate(ang);
-      const hg = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
-      hg.addColorStop(0, "rgba(235, 250, 255, 0.5)"); hg.addColorStop(1, "rgba(100, 190, 255, 0)");
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+      // Head, horns, whiskers
+      const head = spine[0];
+      const neck = spine[2];
+      const angle = Math.atan2(head.y - neck.y, head.x - neck.x);
+      ctx.translate(head.x, head.y);
+      ctx.rotate(angle);
 
-      ctx.strokeStyle = "rgba(245, 216, 142, 0.65)"; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(-4, -5); ctx.quadraticCurveTo(-24, -22, -40, -14); ctx.moveTo(-4, 5); ctx.quadraticCurveTo(-24, 22, -40, 14); ctx.stroke();
+      ctx.fillStyle = "rgba(235, 248, 255, 0.38)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 28, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-      ctx.strokeStyle = "rgba(215, 242, 255, 0.55)"; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(10, -4); ctx.quadraticCurveTo(-10, -18 + Math.sin(t * 4) * 6, -34, -26 + Math.sin(t * 4) * 10);
-      ctx.moveTo(10, 4); ctx.quadraticCurveTo(-10, 18 - Math.sin(t * 4) * 6, -34, 26 - Math.sin(t * 4) * 10); ctx.stroke();
+      ctx.strokeStyle = "rgba(240, 215, 140, 0.65)";
+      ctx.lineWidth = 2.4;
+      [-1, 1].forEach((side) => {
+        ctx.beginPath();
+        ctx.moveTo(4, side * 5);
+        ctx.quadraticCurveTo(-24, side * 24, -56, side * 16);
+        ctx.stroke();
 
-      ctx.fillStyle = "rgba(245, 216, 142, 0.9)";
-      ctx.beginPath(); ctx.arc(4, -5, 2.2, 0, Math.PI * 2); ctx.arc(4, 5, 2.2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore(); requestAnimationFrame(draw);
+        ctx.strokeStyle = "rgba(175, 238, 255, 0.45)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(16, side * 6);
+        ctx.quadraticCurveTo(2, side * 34, -26, side * 42);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(240, 215, 140, 0.65)";
+        ctx.lineWidth = 2.4;
+      });
+
+      ctx.restore();
+      requestAnimationFrame(drawBackground);
     }
-    draw();
+    drawBackground();
   </script>
 </body>
 </html>
