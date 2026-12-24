@@ -1,1496 +1,1862 @@
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>深海 / ミコチ神社⛩️｜バーチャル神社</title>
+  <title>深海 ミコチ神社⛩️ | 宝月 御瑚都</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Shippori Mincho -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-abyss: #020712;
-      --bg-deep: #061833;
-      --bg-panel: rgba(7, 22, 47, 0.76);
-      --bg-card: rgba(4, 15, 34, 0.84);
-      --gold: #f2da92;
-      --gold-bright: #fff0bd;
-      --gold-soft: rgba(242, 218, 146, 0.36);
-      --cyan: #8ce8ff;
-      --cyan-soft: rgba(140, 232, 255, 0.25);
-      --text-main: #f2f8ff;
-      --text-muted: #b7cee8;
-      --border: rgba(158, 216, 255, 0.22);
-      --shadow: 0 22px 64px rgba(0, 0, 0, 0.5);
-    }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            abyss: {
+              950: '#030816',
+              900: '#07142b',
+              800: '#0b1e3d',
+              700: '#122c56',
+            },
+            shrinegold: {
+              100: '#fdf6dd',
+              200: '#f3e5ab',
+              300: '#d4af37',
+              400: '#b38b22',
+            },
+            dragoncyan: {
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+            }
+          },
+          fontFamily: {
+            serif: ['"Shippori Mincho"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-      font-family: "Shippori Mincho", serif;
-      background:
-        radial-gradient(ellipse 120% 70% at 50% -8%, #123b73 0%, var(--bg-deep) 45%, var(--bg-abyss) 100%);
-      color: var(--text-main);
-      line-height: 1.92;
-      min-height: 100vh;
+      background: linear-gradient(180deg, #07142b 0%, #050e20 45%, #030816 100%);
+      color: #f8fafc;
+      font-family: 'Shippori Mincho', serif;
       overflow-x: hidden;
-      position: relative;
+      min-height: 100vh;
     }
 
-    #bg-canvas {
+    /* High-DPI Fixed Background Canvas */
+    #sanctuaryCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
+      pointer-events: none;
       z-index: 0;
-      pointer-events: none;
     }
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(3, 11, 26, 0.78);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand-mini {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.18;
-      color: var(--gold);
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      font-size: 0.88rem;
-    }
-
-    .brand-mini .mini-sub {
-      color: var(--cyan);
-      font-size: 0.72rem;
-      letter-spacing: 0.34em;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .nav-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.78rem;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      transition: 0.25s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--gold);
-      border-color: var(--gold-soft);
-      background: rgba(242, 218, 146, 0.09);
-    }
-
-    .audio-controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .pill-btn {
-      background: rgba(11, 32, 65, 0.9);
-      color: var(--gold);
-      border: 1px solid var(--gold-soft);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-family: inherit;
-      font-size: 0.79rem;
-      cursor: pointer;
-      transition: 0.25s ease;
-    }
-
-    .pill-btn:hover,
-    .pill-btn.active {
-      background: linear-gradient(135deg, rgba(242, 218, 146, 0.28), rgba(140, 232, 255, 0.18));
-      box-shadow: 0 0 18px rgba(242, 218, 146, 0.3);
-      border-color: var(--gold);
-    }
-
-    main {
-      position: relative;
-      z-index: 10;
-      max-width: 940px;
-      margin: 0 auto;
-      padding: 28px 18px 72px;
-    }
-
-    .hero-card,
-    .footer-card {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(180deg, rgba(11, 33, 68, 0.82), rgba(3, 12, 27, 0.9));
-      border: 1px solid var(--gold-soft);
-      border-radius: 28px;
-      padding: 52px 24px;
-      text-align: center;
-      box-shadow: var(--shadow), inset 0 0 48px rgba(140, 232, 255, 0.08);
-      margin-bottom: 34px;
-    }
-
-    .hero-card::before,
-    .footer-card::before {
-      content: "";
-      position: absolute;
-      inset: 10px;
-      border-radius: 20px;
-      border: 1px solid rgba(242, 218, 146, 0.16);
-      pointer-events: none;
-    }
-
-    .shrine-eyebrow {
-      color: var(--cyan);
-      font-size: 0.82rem;
-      letter-spacing: 0.3em;
-      margin-bottom: 14px;
-    }
-
-    .shrine-title {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 20px;
-    }
-
-    .title-sub {
-      font-size: clamp(1.2rem, 3.2vw, 1.65rem);
-      letter-spacing: 0.55em;
-      padding-left: 0.55em;
-      color: var(--cyan);
-      text-shadow: 0 0 24px rgba(140, 232, 255, 0.5);
-    }
-
-    .title-main {
-      font-size: clamp(2.15rem, 6.4vw, 3.45rem);
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      padding-left: 0.18em;
-      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 55%, #c79c43 100%);
+    /* Sacred shimmering gold text */
+    .text-sacred-gold {
+      background: linear-gradient(100deg, #d4af37 0%, #f3e5ab 38%, #e0f2fe 58%, #d4af37 100%);
+      background-size: 220% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 20px rgba(242, 218, 146, 0.35));
+      animation: sacredShimmer 8s linear infinite;
+    }
+    @keyframes sacredShimmer {
+      to { background-position: 220% center; }
     }
 
-    .nameplate {
-      display: inline-block;
-      padding: 10px 26px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-soft);
-      background: rgba(5, 17, 37, 0.78);
-      color: var(--text-main);
-      font-size: 0.96rem;
-      letter-spacing: 0.14em;
-      margin-bottom: 24px;
+    /* Glassmorphic shrine cards */
+    .shrine-card {
+      background: linear-gradient(155deg, rgba(11, 30, 61, 0.56) 0%, rgba(3, 8, 22, 0.74) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(224, 242, 254, 0.08);
     }
 
-    .hero-copy {
-      max-width: 660px;
-      margin: 0 auto 30px;
-      color: var(--text-muted);
-      font-size: 0.98rem;
+    /* Norito scroll container */
+    .norito-scroll {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(125, 211, 252, 0.1) 0%, transparent 55%),
+        rgba(3, 8, 22, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(243, 229, 171, 0.38);
+      box-shadow: 0 0 48px rgba(125, 211, 252, 0.08), inset 0 0 38px rgba(212, 175, 55, 0.05);
     }
 
-    .hero-tags {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 28px;
+    /* Gold CTA button */
+    .btn-gold {
+      background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 60%, #b38b22 100%);
+      color: #030816;
+      box-shadow: 0 6px 22px rgba(212, 175, 55, 0.3);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
     }
-
-    .hero-tag {
-      font-size: 0.82rem;
-      padding: 5px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(6, 20, 44, 0.72);
-      color: var(--text-main);
-    }
-
-    .sns-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      max-width: 350px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 2;
-    }
-
-    .sns-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      text-decoration: none;
-      padding: 13px 22px;
-      border-radius: 15px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-    }
-
-    .sns-btn.x-btn {
-      background: linear-gradient(135deg, rgba(242, 218, 146, 0.25), rgba(140, 232, 255, 0.14));
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
-    }
-
-    .sns-btn.palmu-btn {
-      background: rgba(9, 28, 58, 0.92);
-      border: 1px solid var(--cyan-soft);
-      color: var(--cyan);
-    }
-
-    .sns-btn:hover {
+    .btn-gold:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(140, 232, 255, 0.24);
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.48);
+      filter: brightness(1.06);
+    }
+    .btn-gold:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
     }
 
-    section.panel {
-      background: var(--bg-panel);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 36px 26px;
-      margin-bottom: 30px;
-      box-shadow: var(--shadow);
+    /* Hairline gold divider */
+    .hairline-gold {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.55) 50%, transparent 100%);
     }
 
-    .section-title {
-      text-align: center;
-      font-size: clamp(1.32rem, 3vw, 1.62rem);
-      color: var(--gold);
-      letter-spacing: 0.2em;
-      margin-bottom: 24px;
-      position: relative;
-      padding-bottom: 12px;
+    /* Interactive Worship & Omikuji Animations */
+    @keyframes coinToss {
+      0% { transform: translateY(0) scale(1) rotateY(0deg); opacity: 1; }
+      45% { transform: translateY(-84px) scale(1.2) rotateY(360deg); opacity: 1; }
+      100% { transform: translateY(18px) scale(0.42) rotateY(720deg); opacity: 0; }
+    }
+    .animate-coin {
+      animation: coinToss 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .section-title::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: 0;
-      transform: translateX(-50%);
-      width: 84px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    @keyframes bellSwing {
+      0% { transform: rotate(0deg); }
+      18% { transform: rotate(17deg); }
+      36% { transform: rotate(-15deg); }
+      54% { transform: rotate(10deg); }
+      72% { transform: rotate(-6deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .animate-bell {
+      transform-origin: top center;
+      animation: bellSwing 1.1s ease-in-out;
     }
 
-    .lore-lead {
-      text-align: center;
-      color: var(--text-muted);
-      white-space: pre-line;
-      max-width: 680px;
-      margin: 0 auto;
+    @keyframes shakeCylinder {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      15% { transform: rotate(-11deg) translateY(-6px); }
+      30% { transform: rotate(11deg) translateY(-10px); }
+      45% { transform: rotate(-9deg) translateY(-5px); }
+      60% { transform: rotate(9deg) translateY(-9px); }
+      75% { transform: rotate(-5deg) translateY(-3px); }
+    }
+    .animate-shake {
+      animation: shakeCylinder 0.95s ease-in-out;
     }
 
-    .lore-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      margin-top: 22px;
+    @keyframes wishRise {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+      20% { opacity: 1; transform: translate(-50%, -28px) scale(1); }
+      82% { opacity: 0.9; transform: translate(-50%, -185px) scale(1.04); }
+      100% { transform: translate(-50%, -255px) scale(0.6); opacity: 0; }
     }
-
-    .lore-chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      text-align: center;
+    .wish-orb {
+      animation: wishRise 3.2s ease-out forwards;
     }
-
-    .lore-chip small {
-      display: block;
-      color: var(--cyan);
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      margin-bottom: 4px;
-    }
-
-    .lore-chip strong {
-      font-size: 1.06rem;
-      color: var(--gold-bright);
-    }
-
-    .worship-box {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    .bell-stage {
-      margin: 12px auto 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .suzu-icon {
-      font-size: 3.1rem;
-      filter: drop-shadow(0 0 18px rgba(242, 218, 146, 0.5));
-      transition: transform 0.25s ease;
-    }
-
-    .suzu-icon.ringing {
-      animation: suzuShake 0.65s ease-in-out 2;
-    }
-
-    @keyframes suzuShake {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-16deg) scale(1.08); }
-      40% { transform: rotate(16deg) scale(1.1); }
-      60% { transform: rotate(-11deg) scale(1.05); }
-      80% { transform: rotate(10deg) scale(1.03); }
-    }
-
-    .ritual-steps {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .ritual-pill {
-      font-size: 0.78rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(5, 16, 36, 0.75);
-      color: var(--text-muted);
-      transition: 0.25s ease;
-    }
-
-    .ritual-pill.active {
-      color: var(--gold-bright);
-      border-color: var(--gold);
-      background: rgba(242, 218, 146, 0.2);
-      box-shadow: 0 0 14px rgba(242, 218, 146, 0.35);
-    }
-
-    .offering-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin: 16px 0;
-    }
-
-    .offering-btn {
-      background: rgba(10, 30, 62, 0.88);
-      color: var(--gold);
-      border: 1px solid var(--gold-soft);
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-family: inherit;
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .offering-btn.selected {
-      background: linear-gradient(135deg, var(--gold-bright), #cfa74d);
-      color: #061226;
-      font-weight: 800;
-      border-color: var(--gold-bright);
-    }
-
-    .wish-input {
-      width: 100%;
-      min-height: 86px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: rgba(4, 13, 29, 0.88);
-      color: var(--text-main);
-      font-family: inherit;
-      padding: 13px 15px;
-      margin-bottom: 16px;
-      resize: vertical;
-    }
-
-    .gold-btn {
-      background: linear-gradient(135deg, var(--gold-bright), #cfa74d);
-      color: #061226;
-      border: none;
-      border-radius: 999px;
-      padding: 13px 30px;
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(242, 218, 146, 0.32);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .gold-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 34px rgba(242, 218, 146, 0.46);
-    }
-
-    .status-note {
-      margin-top: 18px;
-      padding: 15px 18px;
-      border-radius: 16px;
-      background: rgba(242, 218, 146, 0.1);
-      border: 1px solid var(--gold-soft);
-      color: var(--gold-bright);
-      min-height: 54px;
-    }
-
-    .omikuji-result {
-      margin-top: 22px;
-      padding: 24px 20px;
-      border-radius: 20px;
-      border: 1px solid var(--gold);
-      background: linear-gradient(180deg, rgba(14, 38, 76, 0.92), rgba(4, 14, 31, 0.96));
-      display: none;
-      text-align: left;
-    }
-
-    .omikuji-result.show { display: block; animation: fadeUp 0.45s ease; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    .omikuji-rank {
-      font-size: 2.2rem;
-      color: var(--gold-bright);
-      text-align: center;
-      font-weight: 800;
-      letter-spacing: 0.24em;
-      margin-bottom: 6px;
-    }
-
-    .omikuji-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-      margin: 14px 0;
-    }
-
-    .omikuji-item {
-      background: rgba(4, 13, 29, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 13px;
-      font-size: 0.9rem;
-    }
-
-    .omikuji-item strong {
-      color: var(--cyan);
-      display: block;
-      font-size: 0.76rem;
-      margin-bottom: 2px;
-    }
-
-    .omikuji-oracle {
-      margin-top: 12px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px dashed var(--gold-soft);
-      background: rgba(242, 218, 146, 0.08);
-      color: var(--gold-bright);
-      font-size: 0.92rem;
-      text-align: center;
-    }
-
-    .omikuji-actions {
-      margin-top: 14px;
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .norito-box {
-      border: 1px solid var(--gold-soft);
-      border-radius: 20px;
-      padding: 30px 22px;
-      background: linear-gradient(180deg, rgba(6, 18, 39, 0.88), rgba(3, 10, 23, 0.92));
-      text-align: center;
-      white-space: pre-line;
-      font-size: 0.97rem;
-      box-shadow: inset 0 0 36px rgba(242, 218, 146, 0.06);
-    }
-
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-      gap: 14px;
-    }
-
-    .menu-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 19px;
-      white-space: pre-line;
-      font-size: 0.9rem;
-    }
-
-    .menu-card h3 {
-      color: var(--gold);
-      font-size: 1.02rem;
-      margin-bottom: 9px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
-    }
-
-    .schedule-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 11px;
-      margin-bottom: 20px;
-    }
-
-    .schedule-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 13px 15px;
-      font-size: 0.9rem;
-    }
-
-    .schedule-item strong {
-      color: var(--gold);
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .kirakome-heading {
-      text-align: center;
-      color: var(--cyan);
-      font-size: 0.95rem;
-      letter-spacing: 0.14em;
-      margin-bottom: 12px;
-    }
-
-    .kirakome-list {
-      display: grid;
-      gap: 10px;
-    }
-
-    .kirakome-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 15px;
-      font-size: 0.92rem;
-    }
-
-    .copy-btn {
-      background: rgba(242, 218, 146, 0.16);
-      color: var(--gold);
-      border: 1px solid var(--gold-soft);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.2s ease;
-    }
-
-    .copy-btn:hover {
-      background: rgba(242, 218, 146, 0.28);
-    }
-
-    .rules-list {
-      display: grid;
-      gap: 10px;
-      font-size: 0.92rem;
-    }
-
-    .rule-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 14px 18px;
-    }
-
-    .rule-card strong {
-      color: var(--gold);
-    }
-
-    .copyright {
-      margin-top: 24px;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      letter-spacing: 0.12em;
+    .fade-up {
+      animation: fadeUp 0.5s ease-out forwards;
     }
   </style>
 </head>
-<body>
-  <canvas id="bg-canvas"></canvas>
+<body class="antialiased selection:bg-dragoncyan-300/30 selection:text-white">
 
-  <header class="topbar">
-    <div class="brand-mini">
-      <span class="mini-sub">深海</span>
-      <span>ミコチ神社⛩️</span>
+  <!-- Unified High-DPI Artistic Background Canvas -->
+  <canvas id="sanctuaryCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-abyss-950/95 border border-shrinegold-200/60 text-white px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-sm font-medium whitespace-nowrap">
+      <span id="toastIcon">✨</span>
+      <span id="toastMsg">コピーしました！</span>
     </div>
-    <nav class="nav-links" aria-label="ページ内ナビゲーション">
-      <a href="#lore">御由緒</a>
-      <a href="#worship">参拝</a>
-      <a href="#omikuji">おみくじ</a>
-      <a href="#norito">祝詞</a>
-      <a href="#tarot">占い</a>
-      <a href="#schedule">営業時間</a>
-      <a href="#rules">参拝ルール</a>
-    </nav>
-    <div class="audio-controls">
-      <button id="bgm-toggle" class="pill-btn" type="button">祭事BGM：OFF</button>
-      <button id="sfx-toggle" class="pill-btn active" type="button">効果音：ON</button>
+  </div>
+
+  <!-- 1. Header & Mobile Nav -->
+  <header class="sticky top-0 z-40 bg-abyss-950/75 backdrop-blur-md border-b border-shrinegold-300/20">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+      <a href="#top" class="flex items-center gap-2 shrink-0 group">
+        <span class="w-9 h-9 rounded-full border border-shrinegold-200/45 bg-abyss-800/80 flex items-center justify-center text-base shadow-inner group-hover:border-dragoncyan-300/70 transition">
+          ⛩️
+        </span>
+        <div class="leading-tight">
+          <div class="font-bold text-sm sm:text-base text-sacred-gold tracking-wider">深海 ミコチ神社⛩️</div>
+          <div class="text-[10px] text-dragoncyan-200/75 tracking-widest">宝月 御瑚都</div>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium">
+        <a href="#about" class="px-2.5 py-1.5 rounded-full text-slate-200/90 hover:text-shrinegold-200 hover:bg-white/5 transition">御由緒</a>
+        <a href="#worship" class="px-2.5 py-1.5 rounded-full text-slate-200/90 hover:text-shrinegold-200 hover:bg-white/5 transition">参拝</a>
+        <a href="#omikuji" class="px-2.5 py-1.5 rounded-full text-slate-200/90 hover:text-shrinegold-200 hover:bg-white/5 transition">おみくじ</a>
+        <a href="#norito" class="px-2.5 py-1.5 rounded-full text-slate-200/90 hover:text-shrinegold-200 hover:bg-white/5 transition">祝詞</a>
+        <a href="#tarot" class="px-2.5 py-1.5 rounded-full text-slate-200/90 hover:text-shrinegold-200 hover:bg-white/5 transition">占い</a>
+        <a href="#schedule" class="px-2.5 py-1.5 rounded-full text-slate-200/90 hover:text-shrinegold-200 hover:bg-white/5 transition">営業時間</a>
+        <a href="#kirakome" class="px-2.5 py-1.5 rounded-full text-slate-200/90 hover:text-shrinegold-200 hover:bg-white/5 transition">キラコメ</a>
+        <a href="#rules" class="px-2.5 py-1.5 rounded-full text-slate-200/90 hover:text-shrinegold-200 hover:bg-white/5 transition">ルール</a>
+      </nav>
+
+      <!-- Top-Right Controls: BGM + SFX + Mobile Menu -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="bgmToggle" type="button" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full border border-shrinegold-200/40 bg-abyss-800/80 hover:bg-abyss-700/90 text-[11px] sm:text-xs text-shrinegold-100 transition" aria-label="祭事BGMの切り替え">
+          <span id="bgmIcon">🎶</span>
+          <span id="bgmLabel">BGM OFF</span>
+        </button>
+
+        <button id="sfxToggle" type="button" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full border border-dragoncyan-300/35 bg-abyss-800/80 hover:bg-abyss-700/90 text-[11px] sm:text-xs text-dragoncyan-100 transition" aria-label="効果音の切り替え">
+          <span id="sfxIcon">🔊</span>
+          <span id="sfxLabel" class="hidden sm:inline">効果音 ON</span>
+        </button>
+
+        <button id="mobileMenuBtn" type="button" class="lg:hidden w-9 h-9 rounded-full border border-shrinegold-200/35 bg-abyss-800/80 text-shrinegold-100 flex items-center justify-center transition" aria-label="メニューを開く" aria-expanded="false">
+          <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-shrinegold-300/20 bg-abyss-950/95 backdrop-blur-lg">
+      <nav class="max-w-5xl mx-auto px-4 py-3 grid grid-cols-2 gap-2 text-sm">
+        <a href="#about" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-abyss-800/60 border border-shrinegold-200/20 text-slate-100 text-center">🌊 御由緒</a>
+        <a href="#worship" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-abyss-800/60 border border-shrinegold-200/20 text-slate-100 text-center">🙏 参拝</a>
+        <a href="#omikuji" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-abyss-800/60 border border-shrinegold-200/20 text-slate-100 text-center">🎋 おみくじ</a>
+        <a href="#norito" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-abyss-800/60 border border-shrinegold-200/20 text-slate-100 text-center">📜 祝詞</a>
+        <a href="#tarot" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-abyss-800/60 border border-shrinegold-200/20 text-slate-100 text-center">🔮 占い</a>
+        <a href="#schedule" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-abyss-800/60 border border-shrinegold-200/20 text-slate-100 text-center">⛩️ 営業時間</a>
+        <a href="#kirakome" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-abyss-800/60 border border-shrinegold-200/20 text-slate-100 text-center">✨ キラコメ</a>
+        <a href="#rules" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-abyss-800/60 border border-shrinegold-200/20 text-slate-100 text-center">🌸 ルール</a>
+      </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero-card">
-      <p class="shrine-eyebrow">VIRTUAL SHRINE ・ NEO BRIGHT / PALMU</p>
-      <h1 class="shrine-title">
-        <span class="title-sub">深海</span>
-        <span class="title-main">ミコチ神社⛩️</span>
+  <main class="relative z-10 max-w-5xl mx-auto px-4 pb-20">
+
+    <!-- 2. Hero Section -->
+    <section id="top" class="pt-14 pb-16 sm:pt-24 sm:pb-24 text-center flex flex-col items-center">
+      <!-- Sacred Torii Crest -->
+      <div class="relative mb-8">
+        <div class="absolute inset-0 rounded-full bg-dragoncyan-300/20 blur-3xl scale-150 pointer-events-none"></div>
+        <div class="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full border border-shrinegold-200/50 bg-gradient-to-b from-abyss-800/75 to-abyss-950/90 flex items-center justify-center shadow-[0_0_50px_rgba(125,211,252,0.2)]">
+          <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="深海 ミコチ神社⛩️の紋章">
+            <defs>
+              <linearGradient id="crestGold" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f3e5ab"/>
+                <stop offset="0.55" stop-color="#d4af37"/>
+                <stop offset="1" stop-color="#9e7418"/>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="56" r="42" stroke="rgba(224,242,254,0.28)" stroke-width="1.2" stroke-dasharray="3 4"/>
+            <path d="M20 36 Q60 27 100 36 L96 42 Q60 35 24 42 Z" fill="url(#crestGold)"/>
+            <rect x="29" y="48" width="62" height="5" rx="2.5" fill="url(#crestGold)"/>
+            <rect x="38" y="42" width="5.5" height="44" rx="2" fill="#f8fafc"/>
+            <rect x="76.5" y="42" width="5.5" height="44" rx="2" fill="#f8fafc"/>
+            <rect x="54.5" y="39" width="11" height="12" rx="1.5" fill="#030816" stroke="#f3e5ab" stroke-width="1.4"/>
+            <path d="M16 86 Q34 78 50 86 T84 86 T104 86" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+            <path d="M24 95 Q42 89 60 95 T96 95" stroke="rgba(212,175,55,0.75)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm tracking-[0.36em] text-shrinegold-200/90 mb-3">バーチャル神社</p>
+      <h1 class="text-center mb-7 drop-shadow-md">
+        <span class="block text-xl sm:text-2xl md:text-3xl font-medium tracking-[0.45em] text-dragoncyan-100/95 mb-1.5 pl-[0.45em]">深海</span>
+        <span class="block font-bold text-4xl sm:text-5xl md:text-6xl tracking-wider text-sacred-gold">ミコチ神社⛩️</span>
       </h1>
-      <div class="nameplate">神主：宝月 御瑚都（たからづき みこと）</div>
-      <div class="hero-tags">
-        <span class="hero-tag">🌸 自由参拝・初見様大歓迎</span>
-        <span class="hero-tag">🐉 タロット・オラクルカード占い</span>
-        <span class="hero-tag">🎐 お歌・朗読・自由雑談</span>
-        <span class="hero-tag">🎊 祭事・特別企画</span>
-        <span class="hero-tag">⛩️ おみくじ・御守り企画</span>
+
+      <!-- Shrine Master Plate -->
+      <div class="inline-flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 px-6 py-3.5 rounded-2xl bg-abyss-900/70 border border-shrinegold-200/35 shadow-xl mb-8 backdrop-blur-md">
+        <span class="text-xs sm:text-sm text-dragoncyan-200/90 tracking-wider">NeoBright所属 / Palmuライバー</span>
+        <span class="hidden sm:inline text-shrinegold-300/50">|</span>
+        <span class="font-semibold text-base sm:text-lg text-white tracking-wide">
+          神主：宝月 御瑚都<span class="text-xs sm:text-sm font-normal text-shrinegold-200/85 ml-1">（たからづき みこと）</span>
+        </span>
       </div>
-      <p class="hero-copy">
-        ようこそ、深海の御神域へ。ここは、深海の織姫が守る小さな神社。<br />
-        水龍と銀河に見守られながら、人と人とのご縁を結び、笑顔と癒やしを届ける場所。<br />
-        参拝はいつでも自由。どうぞお気軽にお立ち寄りください。
-      </p>
-      <div class="sns-stack">
-        <a class="sns-btn x-btn" href="https://x.com/tukuyomitsumugi" target="_blank" rel="noopener noreferrer">X（公式アカウント）</a>
-        <a class="sns-btn palmu-btn" href="https://app.palmu.jp/users/9b3f8c753f9e4fb886f6" target="_blank" rel="noopener noreferrer">Palmu（配信ルーム）</a>
+
+      <!-- Stacked Vertical Links (X -> Palmu) -->
+      <div class="flex flex-col items-center gap-3 w-full max-w-xs mx-auto mb-9">
+        <a href="https://x.com/tukuyomitsumugi" target="_blank" rel="noopener noreferrer" class="group w-full px-5 py-3 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition flex items-center justify-center gap-2.5 shadow-lg backdrop-blur-sm">
+          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          <span>X（旧Twitter）</span>
+          <span class="opacity-60 group-hover:translate-x-0.5 transition-transform">↗</span>
+        </a>
+        <a href="https://app.palmu.jp/users/9b3f8c753f9e4fb886f6" target="_blank" rel="noopener noreferrer" class="group w-full px-5 py-3 rounded-full border border-dragoncyan-300/45 bg-dragoncyan-400/15 hover:bg-dragoncyan-400/25 text-dragoncyan-100 text-sm font-medium transition flex items-center justify-center gap-2.5 shadow-lg backdrop-blur-sm">
+          <span>📡</span>
+          <span>Palmu公式プロフィール</span>
+          <span class="opacity-60 group-hover:translate-x-0.5 transition-transform">↗</span>
+        </a>
+      </div>
+
+      <!-- Quick Action Links -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="#worship" class="btn-gold px-6 py-2.5 rounded-full font-bold text-sm tracking-wider flex items-center gap-2">
+          <span>🙏</span> デジタル参拝をする
+        </a>
+        <a href="#omikuji" class="px-6 py-2.5 rounded-full border border-shrinegold-200/45 bg-abyss-800/75 hover:bg-abyss-700/90 text-shrinegold-100 font-semibold text-sm tracking-wider transition flex items-center gap-2">
+          <span>🎋</span> おみくじを引く
+        </a>
       </div>
     </section>
 
-    <section id="lore" class="panel">
-      <h2 class="section-title">🌊 御由緒・世界観</h2>
-      <p class="lore-lead">創設者・神主：宝月 御瑚都（ミコチ）
-
-何かを頑張りたい日も、
-ちょっと疲れてしまった日も、
-ただ誰かとお話ししたい日も。
-
-あなたとのご縁に感謝を込めて。</p>
-      <div class="lore-grid">
-        <div class="lore-chip"><small>守護龍</small><strong>蒼銀龍</strong></div>
-        <div class="lore-chip"><small>御神宝</small><strong>蒼銀の宝珠</strong></div>
-        <div class="lore-chip"><small>神社の世界観</small><strong>深海 × 水龍 × 銀河</strong></div>
+    <!-- 3. 御由緒・ご挨拶 & 世界観 -->
+    <section id="about" class="scroll-mt-24 mb-20 sm:mb-28">
+      <div class="text-center mb-8">
+        <div class="text-[11px] tracking-[0.35em] text-dragoncyan-300/85 mb-1">ABOUT &amp; LORE</div>
+        <h2 class="font-bold text-2xl sm:text-3xl text-white">❖ 御由緒・世界観 ❖</h2>
       </div>
-    </section>
 
-    <section id="worship" class="panel">
-      <h2 class="section-title">⛩️ デジタル参拝</h2>
-      <div class="worship-box">
-        <div class="bell-stage">
-          <div id="suzu-icon" class="suzu-icon" aria-hidden="true">🔔</div>
-          <div class="ritual-steps" id="ritual-steps">
-            <span class="ritual-pill" data-step="0">一礼</span>
-            <span class="ritual-pill" data-step="1">二礼</span>
-            <span class="ritual-pill" data-step="2">二拍手</span>
-            <span class="ritual-pill" data-step="3">祈願</span>
-            <span class="ritual-pill" data-step="4">一礼</span>
+      <div class="shrine-card rounded-3xl p-6 sm:p-10">
+        <div class="max-w-2xl mx-auto text-center">
+          <p class="text-lg sm:text-xl text-shrinegold-200 font-semibold leading-relaxed mb-4">
+            ようこそ、深海の御神域へ。
+          </p>
+          <p class="text-sm sm:text-base text-slate-100/95 leading-loose mb-7">
+            ここは、深海の織姫が守る小さな神社。<br/>
+            水龍と銀河に見守られながら、<br/>
+            人と人とのご縁を結び、笑顔と癒やしを届ける場所。
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+            <span class="px-3.5 py-1.5 rounded-full bg-abyss-950/70 border border-shrinegold-200/25 text-xs sm:text-sm text-slate-100">🌸 自由参拝・初見様大歓迎</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-abyss-950/70 border border-shrinegold-200/25 text-xs sm:text-sm text-slate-100">🐉 タロット・オラクルカード占い</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-abyss-950/70 border border-shrinegold-200/25 text-xs sm:text-sm text-slate-100">🎐 お歌・朗読・自由雑談</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-abyss-950/70 border border-shrinegold-200/25 text-xs sm:text-sm text-slate-100">🎊 祭事・特別企画</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-abyss-950/70 border border-shrinegold-200/25 text-xs sm:text-sm text-slate-100">⛩️ おみくじ・御守り企画</span>
+          </div>
+
+          <p class="text-sm sm:text-base text-dragoncyan-100/90 leading-loose mb-5">
+            参拝はいつでも自由。<br/>
+            何かを頑張りたい日も、<br/>
+            ちょっと疲れてしまった日も、<br/>
+            ただ誰かとお話ししたい日も。<br/>
+            どうぞお気軽にお立ち寄りください。
+          </p>
+          <p class="text-sm sm:text-base text-shrinegold-200 leading-relaxed">
+            あなたとのご縁に感謝を込めて。<br/>
+            <span class="text-white font-semibold">深海〜ミコチ神社〜 in Palmu</span><br/>
+            <span class="text-xs sm:text-sm text-dragoncyan-200/90">神主：宝月 御瑚都(たからづき みこと)</span>
+          </p>
+        </div>
+
+        <div class="hairline-gold my-8"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/25 p-4 text-center">
+            <div class="text-[11px] text-shrinegold-200/80 tracking-widest mb-1">創設者・神主</div>
+            <div class="font-bold text-base text-white">宝月 御瑚都（ミコチ）</div>
+          </div>
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/25 p-4 text-center">
+            <div class="text-[11px] text-shrinegold-200/80 tracking-widest mb-1">守護龍</div>
+            <div class="font-bold text-base text-dragoncyan-200">蒼銀龍</div>
+          </div>
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/25 p-4 text-center">
+            <div class="text-[11px] text-shrinegold-200/80 tracking-widest mb-1">御神宝</div>
+            <div class="font-bold text-base text-dragoncyan-100">蒼銀の宝珠</div>
+          </div>
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/25 p-4 text-center">
+            <div class="text-[11px] text-shrinegold-200/80 tracking-widest mb-1">神社の世界観</div>
+            <div class="font-bold text-base text-shrinegold-200">深海 × 水龍 × 銀河</div>
           </div>
         </div>
-        <p style="color:var(--text-muted);">お賽銭を選び、願い事を込めて「二礼二拍手一礼」をお奉げください。</p>
-        <div class="offering-row" id="offering-row">
-          <button class="offering-btn selected" data-amount="5円（ご縁）" type="button">5円（ご縁）</button>
-          <button class="offering-btn" data-amount="50円（五重の縁）" type="button">50円（五重の縁）</button>
-          <button class="offering-btn" data-amount="500円（大願）" type="button">500円（大願）</button>
-          <button class="offering-btn" data-amount="蒼銀の宝珠（無償奉納）" type="button">宝珠奉納</button>
-        </div>
-        <textarea id="wish-input" class="wish-input" placeholder="願い事やご挨拶をお書きください（任意）"></textarea>
-        <button id="pray-btn" class="gold-btn" type="button">鈴を鳴らして参拝する</button>
-        <div id="pray-status" class="status-note">深海の静寂の中、いつでも参拝をお待ちしております。</div>
       </div>
     </section>
 
-    <section id="omikuji" class="panel">
-      <h2 class="section-title">🎴 デジタルおみくじ（全項目）</h2>
-      <div class="worship-box">
-        <button id="draw-omikuji-btn" class="gold-btn" type="button">御神籤を引く</button>
-        <div id="omikuji-result" class="omikuji-result">
-          <div id="omikuji-rank" class="omikuji-rank">大吉</div>
-          <p id="omikuji-poem" style="text-align:center; color:var(--text-muted); margin-bottom:12px;"></p>
-          <div id="omikuji-grid" class="omikuji-grid"></div>
-          <div id="omikuji-oracle" class="omikuji-oracle"></div>
-          <div class="omikuji-actions">
-            <button id="download-omamori-btn" class="pill-btn active" type="button">お守り画像（PNG）を保存</button>
+    <!-- 4. デジタル参拝 -->
+    <section id="worship" class="scroll-mt-24 mb-20 sm:mb-28">
+      <div class="text-center mb-8">
+        <div class="text-[11px] tracking-[0.35em] text-dragoncyan-300/85 mb-1">DIGITAL WORSHIP</div>
+        <h2 class="font-bold text-2xl sm:text-3xl text-white">❖ デジタル参拝 ❖</h2>
+        <p class="text-xs sm:text-sm text-dragoncyan-200/80 mt-2">お賽銭 → 鈴 → 二礼 → 二拍手 → お願い事奉納 → 一礼 の順でご参拝ください。</p>
+      </div>
+
+      <div class="shrine-card rounded-3xl p-5 sm:p-9 relative overflow-hidden">
+        <div id="wishSky" class="pointer-events-none absolute inset-0 overflow-hidden z-20"></div>
+
+        <!-- Step Indicators -->
+        <div class="flex items-center justify-between max-w-2xl mx-auto mb-8 relative overflow-x-auto pb-1">
+          <div class="absolute top-4 left-4 right-4 h-0.5 bg-abyss-700 z-0"></div>
+          <div id="worshipProgressLine" class="absolute top-4 left-4 h-0.5 bg-shrinegold-300 z-0 transition-all duration-500" style="width: 0%;"></div>
+
+          <div class="step-dot relative z-10 flex flex-col items-center gap-1 shrink-0" data-step="1">
+            <div class="w-8 h-8 rounded-full border-2 border-shrinegold-300 bg-abyss-900 flex items-center justify-center text-xs font-bold text-shrinegold-200">1</div>
+            <span class="text-[10px] sm:text-[11px] text-white">お賽銭</span>
+          </div>
+          <div class="step-dot relative z-10 flex flex-col items-center gap-1 shrink-0" data-step="2">
+            <div class="w-8 h-8 rounded-full border-2 border-abyss-700 bg-abyss-900 flex items-center justify-center text-xs font-bold text-slate-400">2</div>
+            <span class="text-[10px] sm:text-[11px] text-slate-400">鈴</span>
+          </div>
+          <div class="step-dot relative z-10 flex flex-col items-center gap-1 shrink-0" data-step="3">
+            <div class="w-8 h-8 rounded-full border-2 border-abyss-700 bg-abyss-900 flex items-center justify-center text-xs font-bold text-slate-400">3</div>
+            <span class="text-[10px] sm:text-[11px] text-slate-400">二礼</span>
+          </div>
+          <div class="step-dot relative z-10 flex flex-col items-center gap-1 shrink-0" data-step="4">
+            <div class="w-8 h-8 rounded-full border-2 border-abyss-700 bg-abyss-900 flex items-center justify-center text-xs font-bold text-slate-400">4</div>
+            <span class="text-[10px] sm:text-[11px] text-slate-400">二拍手</span>
+          </div>
+          <div class="step-dot relative z-10 flex flex-col items-center gap-1 shrink-0" data-step="5">
+            <div class="w-8 h-8 rounded-full border-2 border-abyss-700 bg-abyss-900 flex items-center justify-center text-xs font-bold text-slate-400">5</div>
+            <span class="text-[10px] sm:text-[11px] text-slate-400">お願い事</span>
+          </div>
+          <div class="step-dot relative z-10 flex flex-col items-center gap-1 shrink-0" data-step="6">
+            <div class="w-8 h-8 rounded-full border-2 border-abyss-700 bg-abyss-900 flex items-center justify-center text-xs font-bold text-slate-400">6</div>
+            <span class="text-[10px] sm:text-[11px] text-slate-400">一礼</span>
+          </div>
+        </div>
+
+        <!-- Bell & Offering Box Stage -->
+        <div class="flex flex-col items-center justify-center py-2 mb-6">
+          <button id="suzuBellBtn" type="button" class="group focus:outline-none mb-2 cursor-pointer" title="鈴を鳴らす">
+            <div id="suzuBell" class="flex flex-col items-center">
+              <div class="w-2.5 h-6 bg-gradient-to-b from-rose-900 to-rose-600 rounded-t-sm"></div>
+              <svg viewBox="0 0 80 80" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_0_24px_rgba(212,175,55,0.42)] group-hover:scale-105 transition">
+                <defs>
+                  <radialGradient id="bellGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#fdf6dd"/>
+                    <stop offset="50%" stop-color="#d4af37"/>
+                    <stop offset="100%" stop-color="#7f5d0f"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="40" cy="40" r="30" fill="url(#bellGrad)"/>
+                <path d="M18 44 Q40 54 62 44" stroke="#4a3504" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <circle cx="40" cy="52" r="5" fill="#4a3504"/>
+                <path d="M26 24 Q34 18 44 20" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="block text-[11px] text-shrinegold-200/80 mt-1">タップして鈴を鳴らす</span>
+          </button>
+
+          <div class="relative h-10 w-full flex items-center justify-center pointer-events-none">
+            <div id="flyingCoin" class="hidden w-9 h-9 rounded-full border-2 border-shrinegold-100 bg-gradient-to-br from-shrinegold-100 to-shrinegold-400 text-abyss-950 font-bold text-[10px] flex items-center justify-center shadow-lg">
+              5円
+            </div>
+          </div>
+
+          <div class="w-48 sm:w-64 h-16 rounded-xl border border-shrinegold-200/45 bg-gradient-to-b from-[#2b1e14] to-[#140e09] relative flex flex-col items-center justify-center shadow-xl">
+            <div class="w-[88%] flex flex-col gap-1.5">
+              <div class="h-1 bg-shrinegold-200/35 rounded"></div>
+              <div class="h-1 bg-shrinegold-200/35 rounded"></div>
+              <div class="h-1 bg-shrinegold-200/35 rounded"></div>
+            </div>
+            <span class="absolute -bottom-2.5 bg-abyss-950 border border-shrinegold-200/45 px-3 py-0.5 rounded-full text-[10px] text-shrinegold-200 tracking-widest">賽銭箱</span>
+          </div>
+        </div>
+
+        <!-- Step Panels -->
+        <div class="max-w-xl mx-auto">
+          <div id="step1Panel" class="text-center fade-up">
+            <h3 class="font-bold text-lg text-shrinegold-200 mb-2">【第一歩】お賽銭を入れる</h3>
+            <p class="text-xs text-dragoncyan-200/80 mb-4">お気持ちの金額を選んで、賽銭箱へ納めましょう。</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" data-coin="5" class="coin-btn px-3 py-3 rounded-2xl border border-shrinegold-200/35 bg-abyss-800/75 hover:bg-shrinegold-300/15 text-shrinegold-100 font-bold transition">
+                <div class="text-base">5円</div>
+                <div class="text-[10px] text-dragoncyan-200/75">ご縁を願う</div>
+              </button>
+              <button type="button" data-coin="55" class="coin-btn px-3 py-3 rounded-2xl border border-shrinegold-200/35 bg-abyss-800/75 hover:bg-shrinegold-300/15 text-shrinegold-100 font-bold transition">
+                <div class="text-base">55円</div>
+                <div class="text-[10px] text-dragoncyan-200/75">五重のご縁</div>
+              </button>
+              <button type="button" data-coin="500" class="coin-btn px-3 py-3 rounded-2xl border border-shrinegold-200/35 bg-abyss-800/75 hover:bg-shrinegold-300/15 text-shrinegold-100 font-bold transition">
+                <div class="text-base">500円</div>
+                <div class="text-[10px] text-dragoncyan-200/75">これ以上の縁</div>
+              </button>
+              <button type="button" data-coin="1000" class="coin-btn px-3 py-3 rounded-2xl border border-shrinegold-200/35 bg-abyss-800/75 hover:bg-shrinegold-300/15 text-shrinegold-100 font-bold transition">
+                <div class="text-base">1,000円</div>
+                <div class="text-[10px] text-dragoncyan-200/75">大願成就</div>
+              </button>
+            </div>
+          </div>
+
+          <div id="step2Panel" class="hidden text-center fade-up">
+            <h3 class="font-bold text-lg text-shrinegold-200 mb-2">【第二歩】鈴を鳴らす</h3>
+            <p class="text-xs text-dragoncyan-200/80 mb-4">清らかな鈴の音で、深海の御神域に心を整えましょう。</p>
+            <button id="ringBellActionBtn" type="button" class="btn-gold px-8 py-3 rounded-full font-bold text-sm tracking-wider">🔔 鈴を鳴らす</button>
+          </div>
+
+          <div id="step3Panel" class="hidden text-center fade-up">
+            <h3 class="font-bold text-lg text-shrinegold-200 mb-2">【第三歩】二礼</h3>
+            <p id="twoBowText" class="text-sm text-white mb-4">深く頭を下げて、<span class="text-shrinegold-200 font-bold">一礼目</span>を行いましょう（0 / 2）</p>
+            <button id="twoBowBtn" type="button" class="btn-gold px-8 py-3 rounded-full font-bold text-sm tracking-wider">🙇 礼をする</button>
+          </div>
+
+          <div id="step4Panel" class="hidden text-center fade-up">
+            <h3 class="font-bold text-lg text-shrinegold-200 mb-2">【第四歩】二拍手</h3>
+            <p id="twoClapText" class="text-sm text-white mb-4">両手を合わせて、<span class="text-shrinegold-200 font-bold">一拍手目</span>を打ちましょう（0 / 2）</p>
+            <button id="twoClapBtn" type="button" class="btn-gold px-8 py-3 rounded-full font-bold text-sm tracking-wider">👏 拍手をする</button>
+          </div>
+
+          <div id="step5Panel" class="hidden text-center fade-up">
+            <h3 class="font-bold text-lg text-shrinegold-200 mb-2">【第五歩】お願い事奉納</h3>
+            <p class="text-xs text-dragoncyan-200/80 mb-4">願い事を入力して、深海の銀河へ浮かべましょう（空欄でも奉納できます）。</p>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="wishInput" type="text" maxlength="60" placeholder="例：素敵なご縁に恵まれますように！" class="flex-1 rounded-2xl bg-abyss-950/80 border border-shrinegold-200/35 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-dragoncyan-300" />
+              <button id="submitWishBtn" type="button" class="btn-gold px-6 py-3 rounded-2xl font-bold text-sm shrink-0">🙏 奉納する</button>
+            </div>
+          </div>
+
+          <div id="step6Panel" class="hidden text-center fade-up">
+            <h3 class="font-bold text-lg text-shrinegold-200 mb-2">【第六歩】一礼</h3>
+            <p class="text-sm text-white mb-4">最後に感謝を込めて、深く <span class="text-shrinegold-200 font-bold">一礼</span> をいたしましょう。</p>
+            <button id="finalBowBtn" type="button" class="btn-gold px-8 py-3 rounded-full font-bold text-sm tracking-wider">🙇 最後の一礼をする</button>
+          </div>
+
+          <div id="worshipCompletePanel" class="hidden text-center fade-up py-3">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-shrinegold-300/15 border border-shrinegold-200/60 text-3xl mb-3 shadow-[0_0_30px_rgba(125,211,252,0.28)]">🐉</div>
+            <h3 class="font-bold text-xl text-sacred-gold mb-2">ご参拝、誠にありがとうございます</h3>
+            <p id="blessedWishDisplay" class="text-sm text-dragoncyan-200 mb-4 hidden"></p>
+            <div class="bg-abyss-950/70 border border-shrinegold-200/30 rounded-2xl p-4 text-sm text-slate-100 leading-relaxed mb-5 max-w-md mx-auto">
+              「あなたの清らかな祈り、確かに深海の御神域へ届きました。<br/>蒼銀龍のご加護と、幸運の大波があなたに訪れますように✨」
+              <span class="block text-right text-xs text-shrinegold-200 mt-2">―― 神主：宝月 御瑚都</span>
+            </div>
+            <button id="resetWorshipBtn" type="button" class="px-6 py-2.5 rounded-full border border-shrinegold-200/45 text-shrinegold-100 hover:bg-white/5 text-xs transition">もう一度参拝する</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="norito" class="panel">
-      <h2 class="section-title">📜 大祓・開運招福祈願祝詞</h2>
-      <div class="norito-box">掛けまくも、畏き。
+    <!-- 5. デジタルおみくじ -->
+    <section id="omikuji" class="scroll-mt-24 mb-20 sm:mb-28">
+      <div class="text-center mb-8">
+        <div class="text-[11px] tracking-[0.35em] text-dragoncyan-300/85 mb-1">DIGITAL OMIKUJI</div>
+        <h2 class="font-bold text-2xl sm:text-3xl text-white">❖ デジタルおみくじ ❖</h2>
+        <p class="text-xs sm:text-sm text-dragoncyan-200/80 mt-2">大吉・中吉・小吉・吉・末吉・凶（全項目入り）</p>
+      </div>
 
-深海なる、ミコチ神社に集いし、
-すべての参拝者と、
-縁ある人々のために、
-ここに祈りを捧げ奉る。
-
-今日までに積もりし、
-諸々の悩み、悲しみ、迷い、
-心に抱きし穢れを、
-祓い清め給い、
-清き心へと導き給え。
-
-災いを遠ざけ、
-病なく、健やかに、
-日々穏やかに過ごせますように。
-
-良き縁に恵まれ、
-人と人との繋がりが、
-温かく、末永く続きますように。
-
-願いある者には、願いの道を。
-夢追う者には、進む力を。
-挑む者には、成就への導きを。
-
-そして、ここに集うすべての者に、
-笑顔と幸と、
-明日への希望を授け給え。
-
-深き海の如く、
-広き心を持ち、
-星の如く輝き、
-互いを思いやる縁が、
-この場所に満ち溢れんことを。
-
-祓い給え。
-清め給え。
-守り給え。
-幸え給え。
-
-恐み、恐みも、白す。</div>
-    </section>
-
-    <section id="tarot" class="panel">
-      <h2 class="section-title">🔮 タロット・オラクル占いメニュー</h2>
-      <div class="menu-grid">
-        <div class="menu-card">
-          <h3>① しろふわくんオラクルカード占い</h3>
-          ・1枚引き（5分）300c
-          ・3枚引き（10分）800c
+      <div class="shrine-card rounded-3xl p-5 sm:p-9 text-center">
+        <div id="omikujiStartArea" class="py-4">
+          <div id="omikujiCylinder" class="mx-auto w-28 h-40 mb-6 flex items-center justify-center">
+            <svg viewBox="0 0 100 150" class="w-full h-full drop-shadow-[0_14px_26px_rgba(0,0,0,0.65)]">
+              <defs>
+                <linearGradient id="boxGrad" x1="0" y1="0" x2="100" y2="150">
+                  <stop offset="0%" stop-color="#0b1e3d"/>
+                  <stop offset="100%" stop-color="#030816"/>
+                </linearGradient>
+              </defs>
+              <rect x="46" y="4" width="8" height="32" rx="2" fill="#f3e5ab"/>
+              <polygon points="50,24 88,38 88,46 50,60 12,46 12,38" fill="#d4af37"/>
+              <polygon points="12,46 50,60 50,142 12,126" fill="url(#boxGrad)" stroke="#d4af37" stroke-width="1.4"/>
+              <polygon points="50,60 88,46 88,126 50,142" fill="#07142b" stroke="#d4af37" stroke-width="1.4"/>
+              <rect x="38" y="68" width="24" height="52" rx="3" fill="#fdf6dd" stroke="#9e7418" stroke-width="1.4"/>
+              <text x="50" y="92" text-anchor="middle" fill="#030816" font-family="Shippori Mincho, serif" font-weight="700" font-size="14">御</text>
+              <text x="50" y="109" text-anchor="middle" fill="#030816" font-family="Shippori Mincho, serif" font-weight="700" font-size="14">神籤</text>
+            </svg>
+          </div>
+          <button id="drawOmikujiBtn" type="button" class="btn-gold px-9 py-3.5 rounded-full font-bold text-base tracking-widest">
+            🎋 おみくじを引く
+          </button>
         </div>
-        <div class="menu-card">
-          <h3>② 𝒌𝒆𝒊𝒌𝒐´s Moonオラクルカード占い</h3>
-          ・1枚引き（5分）500c
-        </div>
-        <div class="menu-card">
-          <h3>③ 光の龍神オラクルカード占い</h3>
-          ・1枚引き（5分）1000c
-        </div>
-        <div class="menu-card">
-          <h3>④ 大アルカナデッキカードタロット占い</h3>
-          ※オラクルカード無し
-          ・1枚引き（5分）200c
-          ・3枚引き（10分）500c
-          ・補足1枚 100c
-          ・オラクル1枚 300c〜1000c
-        </div>
-        <div class="menu-card">
-          <h3>⑤ フルデッキタロットカード占い</h3>
-          ※オラクルカード無し
-          ・1枚引き（5分）500c
-          ・3枚引き（10分）1,000c
-          ・補足1枚 200c
-          ・オラクル1枚 300c〜1000c
-        </div>
-        <div class="menu-card">
-          <h3>⑥ じっくり深掘り鑑定パック</h3>
-          ※フルデッキタロットカード使用
-          ※全パック根掘り葉掘り補足付き
-          【オラクルカード1枚込み】
-          ・30分パック 3,000c / 1時間パック 5,000c
-          【オラクルカード3枚込み】
-          ・30分パック 5,000c / 1時間パック 10,000c
-          🎁 30分〜1時間パック特典：ミコチ神社のお守り画像プレゼント♡
+
+        <div id="omikujiResultArea" class="hidden fade-up max-w-2xl mx-auto">
+          <div class="rounded-2xl bg-gradient-to-b from-[#fcfaf2] to-[#f2ebdb] text-abyss-950 border-4 border-double border-shrinegold-300 p-5 sm:p-8 shadow-2xl text-left">
+            <div class="text-center border-b-2 border-shrinegold-300/40 pb-4 mb-5">
+              <div class="text-xs text-shrinegold-400 tracking-[0.25em] mb-1">深海 ミコチ神社⛩️ 御神籤</div>
+              <div class="inline-flex items-center gap-3">
+                <span class="h-px w-8 bg-shrinegold-300/60"></span>
+                <span id="omikujiRank" class="font-bold text-4xl sm:text-5xl text-rose-700 tracking-widest">大吉</span>
+                <span class="h-px w-8 bg-shrinegold-300/60"></span>
+              </div>
+              <p id="omikujiCatch" class="text-xs sm:text-sm text-abyss-800 mt-2"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 text-sm">
+              <div class="bg-white/85 rounded-xl p-3 border border-shrinegold-300/30 sm:col-span-2">
+                <div class="font-bold text-amber-800 text-xs mb-0.5">✨ 総合運</div>
+                <p id="omikujiOverall" class="text-abyss-900 leading-relaxed"></p>
+              </div>
+              <div class="bg-white/85 rounded-xl p-3 border border-shrinegold-300/30">
+                <div class="font-bold text-pink-700 text-xs mb-0.5">💕 恋愛運</div>
+                <p id="omikujiLove" class="text-abyss-900 leading-relaxed"></p>
+              </div>
+              <div class="bg-white/85 rounded-xl p-3 border border-shrinegold-300/30">
+                <div class="font-bold text-amber-700 text-xs mb-0.5">💰 金運</div>
+                <p id="omikujiMoney" class="text-abyss-900 leading-relaxed"></p>
+              </div>
+              <div class="bg-white/85 rounded-xl p-3 border border-shrinegold-300/30">
+                <div class="font-bold text-rose-600 text-xs mb-0.5">🌸 縁結び</div>
+                <p id="omikujiBond" class="text-abyss-900 leading-relaxed"></p>
+              </div>
+              <div class="bg-white/85 rounded-xl p-3 border border-shrinegold-300/30">
+                <div class="font-bold text-indigo-800 text-xs mb-0.5">🛡️ 魔除け</div>
+                <p id="omikujiWard" class="text-abyss-900 leading-relaxed"></p>
+              </div>
+              <div class="bg-white/85 rounded-xl p-3 border border-shrinegold-300/30 sm:col-span-2">
+                <div class="font-bold text-sky-700 text-xs mb-0.5">📡 配信運</div>
+                <p id="omikujiStream" class="text-abyss-900 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="bg-abyss-900/5 rounded-xl p-3 text-center border border-shrinegold-300/30 mb-4">
+              <div class="text-[11px] text-abyss-800 font-bold mb-0.5">🎁 ラッキーアイテム</div>
+              <div id="omikujiItem" class="font-bold text-sm text-abyss-950"></div>
+            </div>
+
+            <div class="bg-abyss-900 text-white rounded-xl p-4 border border-shrinegold-200/45">
+              <div class="text-xs text-shrinegold-200 font-bold mb-1">🐉 神主からの御言葉</div>
+              <p id="omikujiMessage" class="text-sm leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+            <button id="copyOmikujiBtn" type="button" class="btn-gold px-6 py-2.5 rounded-full font-bold text-sm">📋 結果をコピー</button>
+            <button id="redrawOmikujiBtn" type="button" class="px-6 py-2.5 rounded-full border border-shrinegold-200/45 bg-abyss-800/80 hover:bg-abyss-700 text-shrinegold-100 font-semibold text-sm transition">🔄 引き直す</button>
+          </div>
         </div>
       </div>
-      <div class="menu-grid" style="margin-top:14px;">
-        <div class="menu-card">
-          <h3>🏃‍♀🌟✨ 枠周り道中・無料占い</h3>
-          貴方の枠で突然占っても良いですか😎
-          無料で貴方の配信枠にて占いさせて頂きます🃏
-          気軽にお声掛け下さい❣️
+    </section>
+
+    <!-- 6. 大祓・開運招福祈願祝詞 -->
+    <section id="norito" class="scroll-mt-24 mb-20 sm:mb-28">
+      <div class="text-center mb-8">
+        <div class="text-[11px] tracking-[0.35em] text-dragoncyan-300/85 mb-1">SACRED PRAYER</div>
+        <h2 class="font-bold text-2xl sm:text-3xl text-white">❖ 大祓・開運招福祈願祝詞 ❖</h2>
+      </div>
+
+      <div class="norito-scroll rounded-3xl p-7 sm:p-12 max-w-3xl mx-auto text-center relative overflow-hidden">
+        <div class="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-shrinegold-200/70 to-transparent"></div>
+        <div class="absolute bottom-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-shrinegold-200/70 to-transparent"></div>
+
+        <p class="text-xs sm:text-sm tracking-[0.28em] text-shrinegold-200/85 mb-2">深海〜ミコチ神社〜</p>
+        <h3 class="font-bold text-lg sm:text-2xl text-sacred-gold mb-8">大祓・開運招福祈願祝詞</h3>
+
+        <div class="text-sm sm:text-base md:text-lg text-slate-100/95 leading-[2.2] space-y-6 tracking-wide">
+          <p class="text-shrinegold-200 font-semibold">掛けまくも、畏き。</p>
+
+          <p>
+            深海なる、ミコチ神社に集いし、<br/>
+            すべての参拝者と、縁ある人々のために、<br/>
+            ここに祈りを捧げ奉る。
+          </p>
+
+          <p>
+            今日までに積もりし、<br/>
+            諸々の悩み、悲しみ、迷い、<br/>
+            心に抱きし穢れを、<br/>
+            祓い清め給い、清き心へと導き給え。
+          </p>
+
+          <p>
+            災いを遠ざけ、病なく、健やかに、<br/>
+            日々穏やかに過ごせますように。
+          </p>
+
+          <p>
+            良き縁に恵まれ、人と人との繋がりが、<br/>
+            温かく、末永く続きますように。
+          </p>
+
+          <p>
+            願いある者には、願いの道を。<br/>
+            夢追う者には、進む力を。<br/>
+            挑む者には、成就への導きを。
+          </p>
+
+          <p>
+            そして、ここに集うすべての者に、<br/>
+            笑顔と幸と、明日への希望を授け給え。
+          </p>
+
+          <p>
+            深き海の如く、広き心を持ち、<br/>
+            星の如く輝き、互いを思いやる縁が、<br/>
+            この場所に満ち溢れんことを。
+          </p>
+
+          <p class="text-shrinegold-200 font-semibold tracking-widest">
+            祓い給え。清め給え。<br/>
+            守り給え。幸え給え。
+          </p>
+
+          <p class="text-white font-bold tracking-[0.22em]">恐み、恐みも、白す。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 🔮タロット・オラクル占いメニュー -->
+    <section id="tarot" class="scroll-mt-24 mb-20 sm:mb-28">
+      <div class="text-center mb-8">
+        <div class="text-[11px] tracking-[0.35em] text-dragoncyan-300/85 mb-1">TAROT &amp; ORACLE MENU</div>
+        <h2 class="font-bold text-2xl sm:text-3xl text-white">🔮タロット・オラクル占いメニュー</h2>
+        <div class="inline-flex items-center gap-1.5 mt-3 px-4 py-1.5 rounded-full bg-shrinegold-300/15 border border-shrinegold-200/45 text-shrinegold-100 text-xs sm:text-sm font-medium">
           📍受付：Palmu配信内のみ
         </div>
-        <div class="menu-card">
-          <h3>⚠️ 占えない、出来ない事</h3>
-          生死、医療に当てはまる事
-          宝くじ含めたギャンブル予測
-          霊視含めた特殊占いetc…
-          ※当たるも八卦当たらぬも八卦
-          可能性、サポートアドバイス、お守りとして受け取って下さい👏
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="flex items-start gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-shrinegold-300/15 border border-shrinegold-200/45 text-shrinegold-200 font-bold text-sm flex items-center justify-center shrink-0">①</span>
+            <h3 class="font-bold text-base sm:text-lg text-white">しろふわくんオラクルカード占い</h3>
+          </div>
+          <ul class="space-y-1.5 text-sm text-dragoncyan-100/95 pl-9">
+            <li class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>1枚引き（5分）</span><span class="font-bold text-shrinegold-200">300c</span></li>
+            <li class="flex justify-between gap-2"><span>3枚引き（10分）</span><span class="font-bold text-shrinegold-200">800c</span></li>
+          </ul>
+        </div>
+
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="flex items-start gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-shrinegold-300/15 border border-shrinegold-200/45 text-shrinegold-200 font-bold text-sm flex items-center justify-center shrink-0">②</span>
+            <h3 class="font-bold text-base sm:text-lg text-white">𝒌𝒆𝒊𝒌𝒐´s Moonオラクルカード占い</h3>
+          </div>
+          <ul class="space-y-1.5 text-sm text-dragoncyan-100/95 pl-9">
+            <li class="flex justify-between gap-2"><span>1枚引き（5分）</span><span class="font-bold text-shrinegold-200">500c</span></li>
+          </ul>
+        </div>
+
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="flex items-start gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-shrinegold-300/15 border border-shrinegold-200/45 text-shrinegold-200 font-bold text-sm flex items-center justify-center shrink-0">③</span>
+            <h3 class="font-bold text-base sm:text-lg text-white">光の龍神オラクルカード占い</h3>
+          </div>
+          <ul class="space-y-1.5 text-sm text-dragoncyan-100/95 pl-9">
+            <li class="flex justify-between gap-2"><span>1枚引き（5分）</span><span class="font-bold text-shrinegold-200">1000c</span></li>
+          </ul>
+        </div>
+
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="flex items-start gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-shrinegold-300/15 border border-shrinegold-200/45 text-shrinegold-200 font-bold text-sm flex items-center justify-center shrink-0">④</span>
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-white">大アルカナデッキカードタロット占い</h3>
+              <p class="text-[11px] text-dragoncyan-200/70">（※オラクルカード無し）</p>
+            </div>
+          </div>
+          <ul class="space-y-1.5 text-sm text-dragoncyan-100/95 pl-9">
+            <li class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>1枚引き（5分）</span><span class="font-bold text-shrinegold-200">200c</span></li>
+            <li class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>3枚引き（10分）</span><span class="font-bold text-shrinegold-200">500c</span></li>
+            <li class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>補足1枚</span><span class="font-bold text-shrinegold-200">100c</span></li>
+            <li class="flex justify-between gap-2"><span>オラクル1枚</span><span class="font-bold text-shrinegold-200">300c〜1000c</span></li>
+          </ul>
+        </div>
+
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="flex items-start gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-shrinegold-300/15 border border-shrinegold-200/45 text-shrinegold-200 font-bold text-sm flex items-center justify-center shrink-0">⑤</span>
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-white">フルデッキタロットカード占い</h3>
+              <p class="text-[11px] text-dragoncyan-200/70">（※オラクルカード無し）</p>
+            </div>
+          </div>
+          <ul class="space-y-1.5 text-sm text-dragoncyan-100/95 pl-9">
+            <li class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>1枚引き（5分）</span><span class="font-bold text-shrinegold-200">500c</span></li>
+            <li class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>3枚引き（10分）</span><span class="font-bold text-shrinegold-200">1,000c</span></li>
+            <li class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>補足1枚</span><span class="font-bold text-shrinegold-200">200c</span></li>
+            <li class="flex justify-between gap-2"><span>オラクル1枚</span><span class="font-bold text-shrinegold-200">300c〜1000c</span></li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-shrinegold-300/15 via-abyss-800/80 to-abyss-950/90 border border-shrinegold-200/45 shadow-[0_0_32px_rgba(212,175,55,0.12)] backdrop-blur-md">
+          <div class="flex items-start gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-shrinegold-200 text-abyss-950 font-bold text-sm flex items-center justify-center shrink-0">⑥</span>
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-shrinegold-200">じっくり深掘り鑑定パック</h3>
+              <p class="text-[11px] text-dragoncyan-200/80">（※フルデッキ使用・全パック根掘り葉掘り補足付き）</p>
+            </div>
+          </div>
+          <div class="space-y-3 text-sm pl-9">
+            <div>
+              <div class="text-xs font-bold text-dragoncyan-200 mb-1">【オラクルカード1枚込み】</div>
+              <div class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>30分パック</span><span class="font-bold text-shrinegold-200">3,000c</span></div>
+              <div class="flex justify-between gap-2 pt-1"><span>1時間パック</span><span class="font-bold text-shrinegold-200">5,000c</span></div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-dragoncyan-200 mb-1">【オラクルカード3枚込み】</div>
+              <div class="flex justify-between gap-2 border-b border-shrinegold-200/15 pb-1"><span>30分パック</span><span class="font-bold text-shrinegold-200">5,000c</span></div>
+              <div class="flex justify-between gap-2 pt-1"><span>1時間パック</span><span class="font-bold text-shrinegold-200">10,000c</span></div>
+            </div>
+          </div>
+          <div class="mt-4 rounded-xl bg-abyss-950/75 border border-shrinegold-200/35 px-3.5 py-2.5 text-xs text-shrinegold-100 text-center">
+            🎁 30分〜1時間パック特典：ミコチ神社のお守り画像プレゼント♡
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-dragoncyan-400/10 border border-dragoncyan-300/35 p-5 backdrop-blur-sm">
+          <div class="font-bold text-dragoncyan-100 text-sm mb-2">その他〜 枠周り無料占い</div>
+          <p class="text-sm text-slate-100/95 leading-relaxed">
+            その他〜 貴方の枠で突然占っても良いですか😎<br/>
+            枠周り道中🏃‍♀🌟✨<br/>
+            無料で貴方の配信枠にて占いさせて頂きます🃏<br/>
+            気軽にお声掛け下さい❣️
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-rose-950/35 border border-rose-300/35 p-5 backdrop-blur-sm">
+          <div class="font-bold text-rose-200 text-sm mb-2">⚠️占えない、出来ない事⚠️</div>
+          <p class="text-sm text-slate-100/90 leading-relaxed mb-2">
+            生死、医療に当てはまる事 / 宝くじ含めたギャンブル予測 / 霊視含めた特殊占いetc…
+          </p>
+          <p class="text-xs text-shrinegold-200/90 leading-relaxed">
+            ※当たるも八卦当たらぬも八卦 可能性、サポートアドバイス お守りとして受け取って下さい👏
+          </p>
         </div>
       </div>
     </section>
 
-    <section id="schedule" class="panel">
-      <h2 class="section-title">⛩️ 営業時間・キラコメ集</h2>
-      <div class="schedule-list">
-        <div class="schedule-item"><strong>月曜日</strong>昼12時〜15時 / 夜18時〜21時</div>
-        <div class="schedule-item"><strong>火曜日</strong>昼12時〜15時 / 夜19時〜22時</div>
-        <div class="schedule-item"><strong>水曜日 ☆頑張る日☆</strong>昼12時〜日跨ぎ0時</div>
-        <div class="schedule-item"><strong>木曜日</strong>昼12時〜13時 / 夜休み</div>
-        <div class="schedule-item"><strong>金曜日</strong>昼休み / 夜18時〜日跨ぎ0時</div>
-        <div class="schedule-item"><strong>土曜日 ☆頑張る日☆</strong>昼12時〜日跨ぎ0時</div>
-        <div class="schedule-item"><strong>日曜日</strong>昼12時〜夜18時</div>
-        <div class="schedule-item"><strong>備考</strong>不定期休み有・各曜日時ゲリラ配信有</div>
+    <!-- 8. ⛩️営業時間 & キラコメ集 -->
+    <section id="schedule" class="scroll-mt-24 mb-20 sm:mb-28">
+      <div class="text-center mb-8">
+        <div class="text-[11px] tracking-[0.35em] text-dragoncyan-300/85 mb-1">OPENING HOURS</div>
+        <h2 class="font-bold text-2xl sm:text-3xl text-white">⛩️営業時間⛩️</h2>
       </div>
-      <p class="kirakome-heading">⬇ 運気爆上げ❣️キラコメ✨ ⬇</p>
-      <div class="kirakome-list" id="kirakome-list"></div>
+
+      <div class="shrine-card rounded-3xl p-5 sm:p-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/20 p-4 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-abyss-800 border border-shrinegold-200/35 flex items-center justify-center font-bold text-lg text-shrinegold-200 shrink-0">月</div>
+            <div class="text-sm">昼12時〜15時 / 夜18時〜21時</div>
+          </div>
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/20 p-4 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-abyss-800 border border-shrinegold-200/35 flex items-center justify-center font-bold text-lg text-shrinegold-200 shrink-0">火</div>
+            <div class="text-sm">昼12時〜15時 / 夜19時〜22時</div>
+          </div>
+          <div class="rounded-2xl bg-gradient-to-br from-shrinegold-300/20 to-abyss-900/90 border border-shrinegold-200/50 p-4 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-shrinegold-200 text-abyss-950 flex items-center justify-center font-bold text-lg shrink-0">水</div>
+            <div class="text-sm leading-snug">
+              <div class="text-xs text-shrinegold-200 font-bold">☆頑張る日☆</div>
+              <div class="font-bold text-white">昼12時〜日跨ぎ0時</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/20 p-4 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-abyss-800 border border-shrinegold-200/35 flex items-center justify-center font-bold text-lg text-shrinegold-200 shrink-0">木</div>
+            <div class="text-sm">昼12時〜13時 / 夜休み</div>
+          </div>
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/20 p-4 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-abyss-800 border border-shrinegold-200/35 flex items-center justify-center font-bold text-lg text-shrinegold-200 shrink-0">金</div>
+            <div class="text-sm">昼休み / 夜18時〜日跨ぎ0時</div>
+          </div>
+          <div class="rounded-2xl bg-gradient-to-br from-shrinegold-300/20 to-abyss-900/90 border border-shrinegold-200/50 p-4 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-shrinegold-200 text-abyss-950 flex items-center justify-center font-bold text-lg shrink-0">土</div>
+            <div class="text-sm leading-snug">
+              <div class="text-xs text-shrinegold-200 font-bold">☆頑張る日☆</div>
+              <div class="font-bold text-white">昼12時〜日跨ぎ0時</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-abyss-950/60 border border-shrinegold-200/20 p-4 flex items-center gap-3 sm:col-span-2 lg:col-span-3 justify-center">
+            <div class="w-11 h-11 rounded-xl bg-abyss-800 border border-shrinegold-200/35 flex items-center justify-center font-bold text-lg text-rose-300 shrink-0">日</div>
+            <div class="text-sm sm:text-base font-medium text-white">昼12時〜夜18時</div>
+          </div>
+        </div>
+        <div class="text-center text-xs text-shrinegold-200/90 bg-abyss-950/55 rounded-2xl py-2.5 px-4 border border-shrinegold-200/20">
+          不定期休み有 / 各曜日時ゲリラ配信有
+        </div>
+      </div>
     </section>
 
-    <section id="rules" class="panel">
-      <h2 class="section-title">🌸 神社の決まり・参拝ルール</h2>
-      <div class="rules-list">
-        <div class="rule-card"><strong>【第一条】自由参拝</strong>：参拝はいつでも自由！ご挨拶だけでも、お話だけでも大歓迎です。</div>
-        <div class="rule-card"><strong>【第二条】みんな平等</strong>：初見様・常連様を問わず、すべての参拝者を大切にします。誰もが気軽に立ち寄れる神社を目指します。</div>
-        <div class="rule-card"><strong>【第三条】奉納について</strong>：ギフト・応援はすべて任意です。無理な課金やギフトの強要は禁止！お気持ちだけでも十分嬉しい奉納です。</div>
-        <div class="rule-card"><strong>【第四条】迷惑行為の禁止</strong>：誹謗中傷・暴言・荒らし・過度な干渉は禁止です。他の参拝者への迷惑行為もご遠慮ください。</div>
-        <div class="rule-card"><strong>【第五条】ご縁を大切に</strong>：他の配信者様や参拝者様への敬意と思いやりを忘れずに。楽しく温かい交流をお願いいたします。</div>
-        <div class="rule-card"><strong>【第六条】占いについて</strong>：タロット・オラクルカードは、楽しみや気づきを得るためのものです。占いの結果を絶対的なものとせず、最後はご自身の判断を大切にしてください。</div>
-        <div class="rule-card"><strong>【第七条】神社の平穏</strong>：神社の雰囲気を乱す行為や、他の方が不快になる言動はお控えください。必要に応じて神主ミコチより注意・対応を行います。</div>
+    <!-- Kirakome Section -->
+    <section id="kirakome" class="scroll-mt-24 mb-20 sm:mb-28">
+      <div class="text-center mb-8">
+        <div class="text-[11px] tracking-[0.35em] text-dragoncyan-300/85 mb-1">CHEER TEMPLATES</div>
+        <h2 class="font-bold text-2xl sm:text-3xl text-white">⬇運気爆上げ❣️キラコメ✨⬇</h2>
+        <p class="text-xs sm:text-sm text-dragoncyan-200/80 mt-2">タップでワンクリックコピーできます</p>
+      </div>
+
+      <div class="shrine-card rounded-3xl p-5 sm:p-8">
+        <div id="kirakomeList" class="space-y-2.5 mb-5"></div>
+        <div class="text-center">
+          <button id="copyAllKirakomeBtn" type="button" class="btn-gold px-7 py-2.5 rounded-full font-bold text-sm inline-flex items-center gap-2">
+            <span>📋</span> すべてまとめてコピー
+          </button>
+        </div>
       </div>
     </section>
 
-    <footer class="footer-card">
-      <p class="shrine-eyebrow">DEEP SEA SANCTUARY</p>
-      <div class="shrine-title">
-        <span class="title-sub">深海</span>
-        <span class="title-main">ミコチ神社⛩️</span>
+    <!-- 9. 🌸神社の決まり・参拝ルール -->
+    <section id="rules" class="scroll-mt-24">
+      <div class="text-center mb-8">
+        <div class="text-[11px] tracking-[0.35em] text-dragoncyan-300/85 mb-1">SHRINE RULES</div>
+        <h2 class="font-bold text-2xl sm:text-3xl text-white">🌸神社の決まり・参拝ルール🌸</h2>
+        <p class="text-xs sm:text-sm text-dragoncyan-200/80 mt-2">皆様が楽しく、安心して過ごせる神社にするため、以下のお約束をお守りください。</p>
       </div>
-      <div class="nameplate">神主：宝月 御瑚都（たからづき みこと）</div>
-      <div class="sns-stack">
-        <a class="sns-btn x-btn" href="https://x.com/tukuyomitsumugi" target="_blank" rel="noopener noreferrer">X（公式アカウント）</a>
-        <a class="sns-btn palmu-btn" href="https://app.palmu.jp/users/9b3f8c753f9e4fb886f6" target="_blank" rel="noopener noreferrer">Palmu（配信ルーム）</a>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="font-bold text-shrinegold-200 text-sm mb-1.5">【第一条】自由参拝</div>
+          <p class="text-sm text-slate-100/90 leading-relaxed">参拝はいつでも自由！ご挨拶だけでも、お話だけでも大歓迎です。</p>
+        </div>
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="font-bold text-shrinegold-200 text-sm mb-1.5">【第二条】みんな平等</div>
+          <p class="text-sm text-slate-100/90 leading-relaxed">初見様・常連様を問わず、すべての参拝者を大切にします。誰もが気軽に立ち寄れる神社を目指します。</p>
+        </div>
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="font-bold text-shrinegold-200 text-sm mb-1.5">【第三条】奉納について</div>
+          <p class="text-sm text-slate-100/90 leading-relaxed">ギフト・応援はすべて任意です。無理な課金やギフトの強要は禁止！お気持ちだけでも十分嬉しい奉納です。</p>
+        </div>
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="font-bold text-shrinegold-200 text-sm mb-1.5">【第四条】迷惑行為の禁止</div>
+          <p class="text-sm text-slate-100/90 leading-relaxed">誹謗中傷・暴言・荒らし・過度な干渉は禁止です。他の参拝者への迷惑行為もご遠慮ください。</p>
+        </div>
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="font-bold text-shrinegold-200 text-sm mb-1.5">【第五条】ご縁を大切に</div>
+          <p class="text-sm text-slate-100/90 leading-relaxed">他の配信者様や参拝者様への敬意と思いやりを忘れずに。楽しく温かい交流をお願いいたします。</p>
+        </div>
+        <div class="shrine-card rounded-2xl p-5">
+          <div class="font-bold text-shrinegold-200 text-sm mb-1.5">【第六条】占いについて</div>
+          <p class="text-sm text-slate-100/90 leading-relaxed">タロット・オラクルカードは、楽しみや気づきを得るためのものです。占いの結果を絶対的なものとせず、最後はご自身の判断を大切にしてください。</p>
+        </div>
+        <div class="shrine-card rounded-2xl p-5 md:col-span-2">
+          <div class="font-bold text-shrinegold-200 text-sm mb-1.5">【第七条】神社の平穏</div>
+          <p class="text-sm text-slate-100/90 leading-relaxed">神社の雰囲気を乱す行為や、他の方が不快になる言動はお控えください。必要に応じて神主ミコチより注意・対応を行います。</p>
+        </div>
       </div>
-      <p class="copyright">© 深海 / ミコチ神社⛩️ — 宝月 御瑚都</p>
-    </footer>
+    </section>
+
   </main>
 
-  <script>
-    const kirakomeItems = [
-      "⛩️🌊 深海の織姫・宝月御瑚都 🌊⛩️",
-      "🐉✨ 七福招来！龍神招福！ ✨🐉",
-      "🚢💎 宝船出航！万福満載！ 💎🚢",
-      "🌸💕 良縁成就！心願成就！ 💕🌸",
-      "💰🎊 金運財運！大吉招来！ 🎊💰",
-      "🌈✨ あなたに幸運の大波到来！ ✨🌈"
-    ];
-    const kList = document.getElementById("kirakome-list");
-    kirakomeItems.forEach((text) => {
-      const row = document.createElement("div");
-      row.className = "kirakome-row";
-      const span = document.createElement("span");
-      span.textContent = text;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "copy-btn";
-      btn.textContent = "コピー";
-      btn.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          btn.textContent = "完了✨";
-          setTimeout(() => (btn.textContent = "コピー"), 1500);
-        } catch {
-          btn.textContent = "選択可";
-        }
-      });
-      row.append(span, btn);
-      kList.appendChild(row);
-    });
+  <!-- 10. Footer (Exact Hero Symmetry & Stacked X -> Palmu Buttons) -->
+  <footer class="relative z-10 border-t border-shrinegold-300/20 bg-abyss-950/75 backdrop-blur-md py-16 sm:py-20 px-4 text-center flex flex-col items-center">
+    <p class="text-xs sm:text-sm tracking-[0.36em] text-shrinegold-200/90 mb-3">バーチャル神社</p>
+    <div class="text-center mb-7">
+      <span class="block text-xl sm:text-2xl md:text-3xl font-medium tracking-[0.45em] text-dragoncyan-100/95 mb-1.5 pl-[0.45em]">深海</span>
+      <span class="block font-bold text-4xl sm:text-5xl md:text-6xl tracking-wider text-sacred-gold">ミコチ神社⛩️</span>
+    </div>
 
+    <div class="inline-flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 px-6 py-3.5 rounded-2xl bg-abyss-900/70 border border-shrinegold-200/35 shadow-xl mb-8">
+      <span class="text-xs sm:text-sm text-dragoncyan-200/90 tracking-wider">NeoBright所属 / Palmuライバー</span>
+      <span class="hidden sm:inline text-shrinegold-300/50">|</span>
+      <span class="font-semibold text-base sm:text-lg text-white tracking-wide">
+        神主：宝月 御瑚都<span class="text-xs sm:text-sm font-normal text-shrinegold-200/85 ml-1">（たからづき みこと）</span>
+      </span>
+    </div>
+
+    <div class="flex flex-col items-center gap-3 w-full max-w-xs mx-auto mb-10">
+      <a href="https://x.com/tukuyomitsumugi" target="_blank" rel="noopener noreferrer" class="group w-full px-5 py-3 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition flex items-center justify-center gap-2.5 shadow-lg">
+        <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        <span>X（旧Twitter）</span>
+        <span class="opacity-60 group-hover:translate-x-0.5 transition-transform">↗</span>
+      </a>
+      <a href="https://app.palmu.jp/users/9b3f8c753f9e4fb886f6" target="_blank" rel="noopener noreferrer" class="group w-full px-5 py-3 rounded-full border border-dragoncyan-300/45 bg-dragoncyan-400/15 hover:bg-dragoncyan-400/25 text-dragoncyan-100 text-sm font-medium transition flex items-center justify-center gap-2.5 shadow-lg">
+        <span>📡</span>
+        <span>Palmu公式プロフィール</span>
+        <span class="opacity-60 group-hover:translate-x-0.5 transition-transform">↗</span>
+      </a>
+    </div>
+
+    <p class="text-xs text-dragoncyan-200/60 tracking-wider">© 2026 深海 ミコチ神社⛩️ / 宝月 御瑚都</p>
+  </footer>
+
+  <script>
+    // =========================================
+    // 1. High-DPI Unified Artistic Canvas (112-node 蒼銀龍)
+    // =========================================
+    (function initSanctuaryCanvas() {
+      const canvas = document.getElementById('sanctuaryCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = 0, height = 0, dpr = 1;
+      let time = 0, lastTs = null;
+      let stars = [], shootingStars = [], bubbles = [], ripples = [], dragonTrail = [];
+
+      const RIBBON_NODES = 112;
+      const spine = [];
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initStars();
+        initBubbles();
+      }
+
+      function initStars() {
+        const count = Math.min(Math.floor((width * height) / 9000), 140);
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.6 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.7 + Math.random() * 1.4,
+          color: Math.random() > 0.78 ? '#d4af37' : (Math.random() > 0.4 ? '#bae6fd' : '#f8fafc')
+        }));
+      }
+
+      function initBubbles() {
+        const count = Math.min(Math.floor(width / 32), 36);
+        bubbles = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 3.4 + 1.0,
+          vy: 14 + Math.random() * 24,
+          sway: Math.random() * Math.PI * 2,
+          alpha: 0.12 + Math.random() * 0.25
+        }));
+      }
+
+      function initSpine() {
+        spine.length = 0;
+        const startX = width * 0.25;
+        const startY = height * 0.42;
+        const segLen = Math.min(Math.max(width / 112, 7.5), 11.8);
+        for (let i = 0; i < RIBBON_NODES; i++) {
+          spine.push({ x: startX - i * segLen, y: startY, angle: 0 });
+        }
+      }
+
+      function drawGalaxy(dt) {
+        ctx.save();
+        ctx.translate(width * 0.5, height * 0.38);
+        ctx.rotate(-0.34);
+        const mwGrad = ctx.createLinearGradient(0, -height * 0.28, 0, height * 0.28);
+        mwGrad.addColorStop(0, 'rgba(125, 211, 252, 0)');
+        mwGrad.addColorStop(0.35, 'rgba(56, 189, 248, 0.06)');
+        mwGrad.addColorStop(0.5, 'rgba(212, 175, 55, 0.055)');
+        mwGrad.addColorStop(0.68, 'rgba(125, 211, 252, 0.05)');
+        mwGrad.addColorStop(1, 'rgba(125, 211, 252, 0)');
+        ctx.fillStyle = mwGrad;
+        ctx.fillRect(-width, -height * 0.3, width * 2, height * 0.6);
+        ctx.restore();
+
+        for (const s of stars) {
+          const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+          ctx.globalAlpha = twinkle * 0.68;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        if (Math.random() < dt * 0.18 && shootingStars.length < 2) {
+          shootingStars.push({
+            x: Math.random() * width * 0.8 + width * 0.1,
+            y: Math.random() * height * 0.35,
+            vx: -260 - Math.random() * 140,
+            vy: 130 + Math.random() * 80,
+            life: 1
+          });
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.x += st.vx * dt;
+          st.y += st.vy * dt;
+          st.life -= dt * 0.9;
+          if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
+          const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 0.18, st.y - st.vy * 0.18);
+          grad.addColorStop(0, `rgba(243, 229, 171, ${st.life * 0.7})`);
+          grad.addColorStop(1, 'rgba(125, 211, 252, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(st.x - st.vx * 0.18, st.y - st.vy * 0.18);
+          ctx.stroke();
+        }
+      }
+
+      function drawCausticsAndAurora() {
+        ctx.save();
+        for (let i = 0; i < 4; i++) {
+          const xBase = width * (0.12 + i * 0.26) + Math.sin(time * 0.25 + i * 1.7) * 55;
+          const beamW = width * (0.09 + (i % 2) * 0.04);
+          const beamGrad = ctx.createLinearGradient(xBase, 0, xBase + 140, height * 0.82);
+          beamGrad.addColorStop(0, 'rgba(186, 230, 253, 0.07)');
+          beamGrad.addColorStop(0.5, 'rgba(125, 211, 252, 0.025)');
+          beamGrad.addColorStop(1, 'rgba(3, 8, 22, 0)');
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(xBase - beamW * 0.4, 0);
+          ctx.lineTo(xBase + beamW * 0.6, 0);
+          ctx.lineTo(xBase + beamW * 1.8 + 120, height * 0.86);
+          ctx.lineTo(xBase - beamW * 0.3 + 60, height * 0.86);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        for (let r = 0; r < 2; r++) {
+          ctx.beginPath();
+          const baseY = height * (0.14 + r * 0.11);
+          ctx.moveTo(0, baseY);
+          for (let x = 0; x <= width; x += 36) {
+            const y = baseY + Math.sin(x * 0.004 + time * (0.35 + r * 0.12) + r * 2) * 32;
+            ctx.lineTo(x, y);
+          }
+          const aGrad = ctx.createLinearGradient(0, 0, width, 0);
+          aGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          aGrad.addColorStop(0.3, r === 0 ? 'rgba(125, 211, 252, 0.08)' : 'rgba(212, 175, 55, 0.06)');
+          aGrad.addColorStop(0.7, r === 0 ? 'rgba(186, 230, 253, 0.06)' : 'rgba(56, 189, 248, 0.075)');
+          aGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.strokeStyle = aGrad;
+          ctx.lineWidth = r === 0 ? 54 : 38;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawRipplesAndBubbles(dt) {
+        if (Math.random() < dt * 0.45 && ripples.length < 4) {
+          ripples.push({
+            x: width * (0.15 + Math.random() * 0.7),
+            y: height * (0.2 + Math.random() * 0.65),
+            r: 8,
+            maxR: 120 + Math.random() * 140,
+            alpha: 0.22
+          });
+        }
+        ctx.save();
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += dt * 36;
+          rp.alpha = 0.22 * (1 - rp.r / rp.maxR);
+          if (rp.r >= rp.maxR) { ripples.splice(i, 1); continue; }
+          ctx.strokeStyle = `rgba(186, 230, 253, ${rp.alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.62, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        for (const b of bubbles) {
+          b.y -= b.vy * dt;
+          b.sway += dt * 1.1;
+          const drawX = b.x + Math.sin(b.sway) * 8;
+          if (b.y < -12) { b.y = height + 12; b.x = Math.random() * width; }
+          ctx.save();
+          ctx.globalAlpha = b.alpha;
+          ctx.strokeStyle = '#bae6fd';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.arc(drawX, b.y, b.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+          ctx.beginPath();
+          ctx.arc(drawX - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawEtherealDragon(dt) {
+        if (spine.length === 0) initSpine();
+
+        const t = time * 0.19;
+        const targetX = width * 0.5 + Math.sin(t) * width * 0.44;
+        const targetY = height * 0.44 + Math.sin(t * 2.0) * Math.min(height * 0.26, 210);
+
+        const ease = 1 - Math.exp(-dt * 2.4);
+        spine[0].x += (targetX - spine[0].x) * ease;
+        spine[0].y += (targetY - spine[0].y) * ease;
+
+        const segLen = Math.min(Math.max(width / 112, 7.5), 11.8);
+        for (let i = 1; i < RIBBON_NODES; i++) {
+          const prev = spine[i - 1];
+          const curr = spine[i];
+          const angle = Math.atan2(prev.y - curr.y, prev.x - curr.x);
+          const wave = Math.sin(time * 2.1 - i * 0.15) * 0.028;
+          const a = angle + wave;
+          curr.x = prev.x - Math.cos(a) * segLen;
+          curr.y = prev.y - Math.sin(a) * segLen;
+          curr.angle = angle;
+        }
+        spine[0].angle = spine[1].angle;
+
+        if (Math.random() < dt * 42) {
+          const n = spine[Math.floor(Math.random() * 62)];
+          dragonTrail.push({
+            x: n.x + (Math.random() - 0.5) * 24,
+            y: n.y + (Math.random() - 0.5) * 24,
+            vx: (Math.random() - 0.5) * 20,
+            vy: -12 - Math.random() * 18,
+            r: Math.random() * 2.4 + 0.8,
+            life: 1,
+            gold: Math.random() > 0.68
+          });
+        }
+        for (let i = dragonTrail.length - 1; i >= 0; i--) {
+          const p = dragonTrail[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt * 0.55;
+          if (p.life <= 0) { dragonTrail.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.life * 0.45;
+          ctx.fillStyle = p.gold ? '#f3e5ab' : '#e0f2fe';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.globalAlpha = 0.44;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const layers = [
+          { width: 42, color: 'rgba(56, 189, 248, 0.2)', blur: 32 },
+          { width: 20, color: 'rgba(186, 230, 253, 0.44)', blur: 16 },
+          { width: 6.5, color: 'rgba(248, 250, 252, 0.8)', blur: 8 }
+        ];
+        for (const layer of layers) {
+          ctx.shadowColor = 'rgba(125, 211, 252, 0.72)';
+          ctx.shadowBlur = layer.blur;
+          for (let i = 0; i < RIBBON_NODES - 1; i++) {
+            const p = i / RIBBON_NODES;
+            const taper = Math.pow(Math.sin(Math.pow(1 - p, 0.65) * Math.PI * 0.5), 0.85);
+            const neckFlare = p < 0.08 ? 1 - (0.08 - p) * 2.5 : 1;
+            ctx.strokeStyle = layer.color;
+            ctx.lineWidth = Math.max(1.2, layer.width * taper * Math.max(0.65, neckFlare));
+            ctx.beginPath();
+            ctx.moveTo(spine[i].x, spine[i].y);
+            ctx.lineTo(spine[i + 1].x, spine[i + 1].y);
+            ctx.stroke();
+          }
+        }
+
+        // Dorsal mane
+        ctx.shadowBlur = 14;
+        for (let i = 2; i < RIBBON_NODES - 16; i += 2) {
+          const n = spine[i];
+          const p = i / RIBBON_NODES;
+          const len = (1 - p * 0.72) * 52 + (i < 18 ? 14 : 0);
+          const normal = n.angle - Math.PI * 0.5 - 0.62 + Math.sin(time * 2.8 - i * 0.22) * 0.24;
+          ctx.strokeStyle = i < 28 ? 'rgba(243, 229, 171, 0.52)' : 'rgba(224, 242, 254, 0.38)';
+          ctx.lineWidth = i < 22 ? 2.1 : 1.4;
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.quadraticCurveTo(
+            n.x + Math.cos(normal) * len * 0.55,
+            n.y + Math.sin(normal) * len * 0.55,
+            n.x + Math.cos(normal - 0.35) * len,
+            n.y + Math.sin(normal - 0.35) * len
+          );
+          ctx.stroke();
+        }
+
+        // Tail plume
+        const tailBase = spine[RIBBON_NODES - 10];
+        const tailAngle = tailBase.angle + Math.PI;
+        for (let s = -2; s <= 2; s++) {
+          const spread = s * 0.14;
+          const tLen = 70 + (2 - Math.abs(s)) * 22;
+          const sway = Math.sin(time * 2.6 + s * 0.7) * 0.22;
+          const a1 = tailAngle + spread + sway * 0.5;
+          const a2 = tailAngle + spread * 1.4 + sway;
+          ctx.strokeStyle = s === 0 ? 'rgba(243, 229, 171, 0.6)' : 'rgba(186, 230, 253, 0.42)';
+          ctx.lineWidth = s === 0 ? 3.2 : 1.8;
+          ctx.beginPath();
+          ctx.moveTo(tailBase.x, tailBase.y);
+          ctx.quadraticCurveTo(
+            tailBase.x + Math.cos(a1) * tLen * 0.55,
+            tailBase.y + Math.sin(a1) * tLen * 0.55,
+            tailBase.x + Math.cos(a2) * tLen,
+            tailBase.y + Math.sin(a2) * tLen
+          );
+          ctx.stroke();
+        }
+
+        // Dragon Head with golden antlers & silver whiskers
+        const head = spine[0];
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.rotate(head.angle);
+
+        ctx.shadowColor = 'rgba(212, 175, 55, 0.78)';
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = 'rgba(243, 229, 171, 0.88)';
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.moveTo(-6, -9);
+        ctx.quadraticCurveTo(-38, -36, -78, -24);
+        ctx.moveTo(-34, -24);
+        ctx.lineTo(-48, -46);
+        ctx.moveTo(-54, -28);
+        ctx.lineTo(-68, -42);
+        ctx.stroke();
+
+        ctx.shadowColor = 'rgba(186, 230, 253, 0.72)';
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.78)';
+        ctx.lineWidth = 1.9;
+        const wA = Math.sin(time * 2.8) * 16;
+        const wB = Math.cos(time * 2.5) * 14;
+        ctx.beginPath();
+        ctx.moveTo(32, 4);
+        ctx.quadraticCurveTo(-10, 32 + wA * 0.4, -76, 28 + wA);
+        ctx.moveTo(30, -4);
+        ctx.quadraticCurveTo(-8, -28 + wB * 0.4, -68, -24 + wB);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(240, 249, 255, 0.9)';
+        ctx.shadowColor = 'rgba(125, 211, 252, 0.82)';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.moveTo(-18, -10);
+        ctx.quadraticCurveTo(4, -20, 24, -10);
+        ctx.quadraticCurveTo(38, -6, 46, -2);
+        ctx.quadraticCurveTo(34, 6, 18, 8);
+        ctx.lineTo(-14, 9);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fdf6dd';
+        ctx.shadowColor = '#d4af37';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.ellipse(10, -4.5, 3.6, 2.1, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function render(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+        time += dt;
+
+        ctx.clearRect(0, 0, width, height);
+        drawGalaxy(dt);
+        drawCausticsAndAurora();
+        drawRipplesAndBubbles(dt);
+        drawEtherealDragon(dt);
+
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('load', () => {
+        resize();
+        initSpine();
+        requestAnimationFrame(render);
+      });
+    })();
+
+    // =========================================
+    // 2. Mobile Menu & Toast
+    // =========================================
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const menuIconOpen = document.getElementById('menuIconOpen');
+    const menuIconClose = document.getElementById('menuIconClose');
+
+    function setMobileMenu(open) {
+      mobileMenu.classList.toggle('hidden', !open);
+      menuIconOpen.classList.toggle('hidden', open);
+      menuIconClose.classList.toggle('hidden', !open);
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+    }
+    mobileMenuBtn.addEventListener('click', () => setMobileMenu(mobileMenu.classList.contains('hidden')));
+    document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => setMobileMenu(false)));
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    function copyText(text, msg = 'コピーしました！') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg, '📋');
+      } catch (e) {
+        showToast('コピーに失敗しました', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================
+    // 3. Web Audio Festival BGM & SFX
+    // =========================================
     let audioCtx = null;
     let sfxEnabled = true;
-    let bgmEnabled = false;
+    let bgmPlaying = false;
     let bgmTimer = null;
-    let stepIndex = 0;
+    let bgmStep = 0;
 
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
 
-    function playBell(freq = 1760, duration = 1.25, gainVal = 0.085, force = false) {
-      if (!sfxEnabled && !force) return;
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [1, 1.48, 2.13, 2.76].forEach((mult, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq * mult, now);
-        gain.gain.setValueAtTime(gainVal / (idx + 1), now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration / (idx * 0.42 + 1));
+    const fluteMelody = [
+      587.33, 0, 659.25, 0, 783.99, 0, 880.00, 0,
+      783.99, 659.25, 587.33, 0, 440.00, 0, 0, 0,
+      587.33, 0, 783.99, 880.00, 1046.50, 0, 880.00, 0,
+      783.99, 0, 659.25, 0, 587.33, 0, 0, 0
+    ];
+
+    function playTaiko(accent = 1) {
+      try {
+        const ctx = getAudioCtx(), now = ctx.currentTime;
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(112, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.38);
+        gain.gain.setValueAtTime(0.22 * accent, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
         osc.connect(gain).connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-      });
+        osc.start(now); osc.stop(now + 0.68);
+      } catch (e) {}
     }
 
-    function playClap(timeOffset = 0) {
-      if (!sfxEnabled) return;
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime + timeOffset;
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.09, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.02));
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1600, now);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.16, now);
-      src.connect(filter).connect(gain).connect(ctx.destination);
-      src.start(now);
-    }
-
-    function playTaiko(timeOffset = 0, strength = 0.24) {
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime + timeOffset;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(116, now);
-      osc.frequency.exponentialRampToValueAtTime(40, now + 0.48);
-      gain.gain.setValueAtTime(strength, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.58);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.62);
-    }
-
-    function playFlute(freq, duration = 1.65, gainVal = 0.045) {
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const lfo = ctx.createOscillator();
-      const lfoGain = ctx.createGain();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      lfo.frequency.setValueAtTime(4.8, now);
-      lfoGain.gain.setValueAtTime(3.2, now);
-      lfo.connect(lfoGain).connect(osc.frequency);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainVal, now + 0.18);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(now);
-      lfo.start(now);
-      osc.stop(now + duration + 0.05);
-      lfo.stop(now + duration + 0.05);
-    }
-
-    const scaleFreqs = [587.33, 659.25, 783.99, 880.0, 1046.5, 880.0, 783.99, 659.25];
-    function startBgm() {
-      stopBgm();
-      ensureAudio();
-      bgmEnabled = true;
-      const btn = document.getElementById("bgm-toggle");
-      btn.textContent = "祭事BGM：ON";
-      btn.classList.add("active");
-      const tick = () => {
-        if (!bgmEnabled) return;
-        const note = scaleFreqs[stepIndex % scaleFreqs.length];
-        playFlute(note, 1.7, 0.042);
-        if (stepIndex % 4 === 0) playTaiko(0, 0.16);
-        if (stepIndex % 4 === 2) playTaiko(0, 0.09);
-        if (stepIndex % 8 === 6) playBell(2093, 0.75, 0.03, true);
-        stepIndex++;
-        bgmTimer = setTimeout(tick, 680);
-      };
-      tick();
-    }
-
-    function stopBgm() {
-      bgmEnabled = false;
-      clearTimeout(bgmTimer);
-      const btn = document.getElementById("bgm-toggle");
-      btn.textContent = "祭事BGM：OFF";
-      btn.classList.remove("active");
-    }
-
-    document.getElementById("bgm-toggle").addEventListener("click", () => {
-      if (bgmEnabled) stopBgm();
-      else startBgm();
-    });
-
-    document.getElementById("sfx-toggle").addEventListener("click", (e) => {
-      sfxEnabled = !sfxEnabled;
-      e.currentTarget.textContent = `効果音：${sfxEnabled ? "ON" : "OFF"}`;
-      e.currentTarget.classList.toggle("active", sfxEnabled);
-      if (sfxEnabled) playBell(1760, 0.7, 0.07);
-    });
-
-    let selectedOffering = "5円（ご縁）";
-    document.querySelectorAll(".offering-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".offering-btn").forEach((b) => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        selectedOffering = btn.dataset.amount;
-        playBell(1567.98, 0.55, 0.055);
-      });
-    });
-
-    const ritualPills = [...document.querySelectorAll(".ritual-pill")];
-    const suzuIcon = document.getElementById("suzu-icon");
-    document.getElementById("pray-btn").addEventListener("click", () => {
-      suzuIcon.classList.remove("ringing");
-      void suzuIcon.offsetWidth;
-      suzuIcon.classList.add("ringing");
-
-      playBell(1975.53, 1.35, 0.095);
-      playClap(0.55);
-      playClap(0.88);
-      playTaiko(1.25, 0.16);
-
-      ritualPills.forEach((p, idx) => {
-        p.classList.remove("active");
-        setTimeout(() => {
-          ritualPills.forEach((x) => x.classList.remove("active"));
-          p.classList.add("active");
-        }, idx * 340);
-      });
-
-      const wish = document.getElementById("wish-input").value.trim();
-      const status = document.getElementById("pray-status");
-      status.textContent = wish
-        ? `「${selectedOffering}」を奉納いたしました。願い「${wish}」が蒼銀龍に届きました✨`
-        : `「${selectedOffering}」を奉納いたしました。二礼二拍手一礼、良きご縁が巡りますように⛩️`;
-    });
-
-    const weightedRanks = [
-      "大吉", "大吉", "大吉",
-      "中吉", "中吉", "中吉",
-      "小吉", "小吉",
-      "吉", "吉",
-      "末吉",
-      "凶"
-    ];
-    const poems = [
-      "深海の潮が満ち、蒼銀の宝珠が静かに輝きを増す時。",
-      "水龍の尾びれが星屑を払い、新しい扉が開かれる。",
-      "焦らずともよし。波のリズムに身を委ねれば道は拓ける。"
-    ];
-    const fortunes = {
-      全体運: ["最高潮の追い風", "穏やかな上昇気流", "着実な前進", "整える好機", "小さな幸の積み重ね", "慎重さが吉を呼ぶ"],
-      恋愛運: ["運命的な共鳴", "優しい気配りが鍵", "素直な言葉で距離縮まる", "自然体で魅力発揮", "焦らず見守る時期", "境界線を大切に"],
-      金運: ["巡り合わせ良好", "必要なものが集まる", "計画的な投資が吉", "お守り効果あり", "無駄を省いて貯蓄", "今は守りを固める時"],
-      縁結び: ["良縁の波が到来", "紹介や再会に暗示", "温かい絆が深まる", "ご縁の整理で調和", "誠実さが信頼に", "無理な追及は控えて"],
-      魔除け: ["蒼銀の結界が守護", "強い浄化作用あり", "距離感の調整で安泰", "睡眠と休息で回復", "言葉遣いが盾になる", "深呼吸で心を鎮めて"],
-      配信運: ["新規・常連ともに好調", "企画や占いが好評", "心地よい空気感", "マイペースで伸びる", "ゲリラ枠にツキ", "無理せず体調優先で"],
-      健康運: ["気力充実", "温活と水分補給が吉", "肩の力を抜いて", "規則正しいリズム", "目の疲れを癒やす", "早めの休息を"],
-      ラッキーアイテム: ["蒼銀の勾玉", "真珠のチャーム", "深海ブルーのハンカチ", "星形の栞", "温かい白湯", "水晶のさざれ石"]
-    };
-    const oracles = [
-      "神主ミコチより：深呼吸をひとつ。あなたの味方は必ずそばにいます。",
-      "蒼銀龍のお告げ：今は無理に急がず、光が差す方へ舵を切ってください。",
-      "宝珠のささやき：小さな感謝が、やがて大きな福を運びます。"
-    ];
-
-    let lastOmikuji = { rank: "大吉", luckyItem: "蒼銀の勾玉", oracle: oracles[0] };
-
-    document.getElementById("draw-omikuji-btn").addEventListener("click", () => {
-      playBell(2093, 1.15, 0.085);
-      const rank = weightedRanks[Math.floor(Math.random() * weightedRanks.length)];
-      const poem = poems[Math.floor(Math.random() * poems.length)];
-      const grid = document.getElementById("omikuji-grid");
-      grid.innerHTML = "";
-      let luckyItem = "蒼銀の勾玉";
-      Object.entries(fortunes).forEach(([label, list]) => {
-        const card = document.createElement("div");
-        card.className = "omikuji-item";
-        const val = list[Math.floor(Math.random() * list.length)];
-        if (label === "ラッキーアイテム") luckyItem = val;
-        card.innerHTML = `<strong>${label}</strong>${val}`;
-        grid.appendChild(card);
-      });
-      const oracle = oracles[Math.floor(Math.random() * oracles.length)];
-      lastOmikuji = { rank, luckyItem, oracle };
-      document.getElementById("omikuji-rank").textContent = rank;
-      document.getElementById("omikuji-poem").textContent = poem;
-      document.getElementById("omikuji-oracle").textContent = oracle;
-      document.getElementById("omikuji-result").classList.add("show");
-    });
-
-    document.getElementById("download-omamori-btn").addEventListener("click", () => {
-      const c = document.createElement("canvas");
-      c.width = 640;
-      c.height = 960;
-      const g = c.getContext("2d");
-      const grad = g.createLinearGradient(0, 0, 0, c.height);
-      grad.addColorStop(0, "#0b2852");
-      grad.addColorStop(0.55, "#05142c");
-      grad.addColorStop(1, "#020814");
-      g.fillStyle = grad;
-      g.fillRect(0, 0, c.width, c.height);
-
-      g.strokeStyle = "#f2da92";
-      g.lineWidth = 6;
-      g.strokeRect(26, 26, c.width - 52, c.height - 52);
-
-      g.fillStyle = "#8ce8ff";
-      g.font = "600 30px 'Shippori Mincho', serif";
-      g.textAlign = "center";
-      g.fillText("深 海", c.width / 2, 130);
-
-      g.fillStyle = "#fff0bd";
-      g.font = "800 54px 'Shippori Mincho', serif";
-      g.fillText("ミコチ神社⛩️", c.width / 2, 205);
-
-      g.fillStyle = "#f2da92";
-      g.font = "800 96px 'Shippori Mincho', serif";
-      g.fillText(lastOmikuji.rank, c.width / 2, 390);
-
-      g.fillStyle = "#e8f4ff";
-      g.font = "500 30px 'Shippori Mincho', serif";
-      g.fillText(`授与品：${lastOmikuji.luckyItem}`, c.width / 2, 510);
-
-      g.fillStyle = "#b7cee8";
-      g.font = "400 24px 'Shippori Mincho', serif";
-      g.fillText("神主：宝月 御瑚都", c.width / 2, 820);
-
-      const link = document.createElement("a");
-      link.download = `mikochi-omamori-${lastOmikuji.rank}.png`;
-      link.href = c.toDataURL("image/png");
-      link.click();
-    });
-
-    const canvas = document.getElementById("bg-canvas");
-    const ctx = canvas.getContext("2d");
-    let width = 0, height = 0, dpr = 1;
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    const stars = Array.from({ length: 165 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.7 + 0.4,
-      tw: Math.random() * Math.PI * 2,
-      sp: 0.7 + Math.random() * 1.6
-    }));
-
-    const bubbles = Array.from({ length: 40 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 4.2 + 1.2,
-      speed: 0.022 + Math.random() * 0.045,
-      drift: Math.random() * Math.PI * 2
-    }));
-
-    const ripples = Array.from({ length: 6 }, (_, i) => ({
-      x: 0.16 + i * 0.14,
-      y: 0.2 + (i % 3) * 0.26,
-      radius: i * 42,
-      maxRadius: 260
-    }));
-
-    const shootingStars = [];
-    let shootingTimer = 3.2;
-
-    const NODE_COUNT = 112;
-    const spine = Array.from({ length: NODE_COUNT }, (_, i) => ({
-      x: width * 0.5 - i * 8,
-      y: height * 0.46
-    }));
-
-    let lastTime = performance.now();
-    let elapsed = 0;
-
-    function drawLeg(anchor, angle, scale, side) {
-      ctx.save();
-      ctx.translate(anchor.x, anchor.y);
-      ctx.rotate(angle + side * 0.75);
-      ctx.strokeStyle = "rgba(215, 244, 255, 0.34)";
-      ctx.lineWidth = Math.max(2, 5.5 * scale);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(18 * scale, 10 * scale, 34 * scale, 4 * scale);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(242, 218, 146, 0.65)";
-      ctx.lineWidth = Math.max(1.2, 2 * scale);
-      [-0.28, 0, 0.28].forEach((spread) => {
-        ctx.beginPath();
-        ctx.moveTo(33 * scale, 4 * scale);
-        ctx.lineTo(44 * scale, (4 + spread * 24) * scale);
-        ctx.stroke();
-      });
-      ctx.restore();
-    }
-
-    function drawBackground(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      elapsed += dt;
-
-      ctx.clearRect(0, 0, width, height);
-
-      for (let b = 0; b < 2; b++) {
-        const grad = ctx.createLinearGradient(0, 0, width, height * 0.75);
-        grad.addColorStop(0, b === 0 ? "rgba(32, 138, 198, 0.14)" : "rgba(115, 224, 255, 0.08)");
-        grad.addColorStop(0.55, "rgba(75, 165, 235, 0.07)");
-        grad.addColorStop(1, "rgba(242, 218, 146, 0.05)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(0, height * (0.18 + b * 0.14));
-        for (let x = 0; x <= width + 60; x += 60) {
-          const y = height * (0.18 + b * 0.14) + Math.sin(x * 0.004 + elapsed * (0.85 + b * 0.35)) * 68;
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(width, height * 0.65);
-        ctx.lineTo(0, height * 0.6);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      const mwGrad = ctx.createLinearGradient(0, height * 0.85, width, height * 0.12);
-      mwGrad.addColorStop(0, "rgba(20, 52, 102, 0)");
-      mwGrad.addColorStop(0.5, "rgba(128, 195, 255, 0.07)");
-      mwGrad.addColorStop(1, "rgba(242, 218, 146, 0)");
-      ctx.fillStyle = mwGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      stars.forEach((s) => {
-        s.tw += dt * s.sp;
-        const alpha = 0.22 + 0.6 * (0.5 + 0.5 * Math.sin(s.tw));
-        ctx.fillStyle = `rgba(225, 246, 255, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      shootingTimer -= dt;
-      if (shootingTimer <= 0) {
-        shootingStars.push({
-          x: Math.random() * width * 0.75,
-          y: Math.random() * height * 0.35,
-          vx: 260 + Math.random() * 140,
-          vy: 110 + Math.random() * 70,
-          life: 0.9
+    function playKaguraSuzu() {
+      try {
+        const ctx = getAudioCtx(), now = ctx.currentTime;
+        [2093, 2793.8, 3520, 4186].forEach((freq, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.015);
+          gain.gain.setValueAtTime(0.025 / (i + 1), now + i * 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.9);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + i * 0.015); osc.stop(now + 0.95);
         });
-        shootingTimer = 4.5 + Math.random() * 4.5;
-      }
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const st = shootingStars[i];
-        st.x += st.vx * dt;
-        st.y += st.vy * dt;
-        st.life -= dt;
-        if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
-        ctx.strokeStyle = `rgba(255, 244, 206, ${st.life * 0.75})`;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(st.x, st.y);
-        ctx.lineTo(st.x - st.vx * 0.12, st.y - st.vy * 0.12);
-        ctx.stroke();
-      }
-
-      ripples.forEach((rp) => {
-        rp.radius += dt * 28;
-        if (rp.radius > rp.maxRadius) {
-          rp.radius = 8;
-          rp.x = 0.14 + Math.random() * 0.72;
-          rp.y = 0.16 + Math.random() * 0.68;
-        }
-        const alpha = (1 - rp.radius / rp.maxRadius) * 0.18;
-        ctx.strokeStyle = `rgba(140, 232, 255, ${alpha})`;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(rp.x * width, rp.y * height, rp.radius, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-
-      bubbles.forEach((b) => {
-        b.y -= b.speed * dt;
-        b.drift += dt * 1.4;
-        if (b.y < -0.05) { b.y = 1.05; b.x = Math.random(); }
-        ctx.strokeStyle = "rgba(190, 244, 255, 0.28)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(b.x * width + Math.sin(b.drift) * 11, b.y * height, b.r, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-
-      const headTargetX = width * 0.5 + Math.cos(elapsed * 0.55) * (width * 0.37);
-      const headTargetY = height * 0.46 + Math.sin(elapsed * 0.92) * (height * 0.25);
-      const lerp = 1 - Math.exp(-dt * 6.5);
-      spine[0].x += (headTargetX - spine[0].x) * lerp;
-      spine[0].y += (headTargetY - spine[0].y) * lerp;
-
-      const spacing = Math.max(6.8, Math.min(13.5, width / 108));
-      for (let i = 1; i < NODE_COUNT; i++) {
-        const prev = spine[i - 1];
-        const curr = spine[i];
-        const dx = curr.x - prev.x;
-        const dy = curr.y - prev.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const wave = Math.sin(elapsed * 2.35 - i * 0.13) * 1.25;
-        curr.x = prev.x + (dx / dist) * spacing;
-        curr.y = prev.y + (dy / dist) * spacing + wave * 0.32;
-      }
-
-      const frontAnchor = spine[22];
-      const frontAngle = Math.atan2(frontAnchor.y - spine[20].y, frontAnchor.x - spine[20].x);
-      drawLeg(frontAnchor, frontAngle, 1.0, -1);
-      drawLeg(frontAnchor, frontAngle, 0.92, 1);
-
-      const backAnchor = spine[68];
-      const backAngle = Math.atan2(backAnchor.y - spine[66].y, backAnchor.x - spine[66].x);
-      drawLeg(backAnchor, backAngle, 0.78, -1);
-      drawLeg(backAnchor, backAngle, 0.72, 1);
-
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-
-      for (let i = 0; i < NODE_COUNT - 1; i++) {
-        const p1 = spine[i];
-        const p2 = spine[i + 1];
-        const ratio = 1 - i / NODE_COUNT;
-        const thickness = Math.max(2.2, ratio * 30);
-
-        ctx.strokeStyle = `rgba(140, 232, 255, ${0.06 + ratio * 0.19})`;
-        ctx.lineWidth = thickness;
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-
-        if (i % 2 === 0) {
-          ctx.strokeStyle = `rgba(220, 248, 255, ${0.05 + ratio * 0.18})`;
-          ctx.lineWidth = Math.max(1, ratio * 6);
-          ctx.beginPath();
-          ctx.arc(p1.x, p1.y, thickness * 0.25, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        if (i % 3 === 0) {
-          ctx.strokeStyle = `rgba(242, 218, 146, ${0.08 + ratio * 0.24})`;
-          ctx.lineWidth = Math.max(1.2, ratio * 8.5);
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y - thickness * 0.45);
-          ctx.lineTo(p1.x - 11 * ratio, p1.y - thickness * 1.24);
-          ctx.stroke();
-        }
-      }
-
-      const tail = spine[NODE_COUNT - 1];
-      const preTail = spine[NODE_COUNT - 4];
-      const tailAngle = Math.atan2(tail.y - preTail.y, tail.x - preTail.x);
-      ctx.save();
-      ctx.translate(tail.x, tail.y);
-      ctx.rotate(tailAngle);
-      ctx.strokeStyle = "rgba(242, 218, 146, 0.42)";
-      ctx.lineWidth = 2.1;
-      [-1, 0, 1].forEach((dir) => {
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(18, dir * 15, 42, dir * 9);
-        ctx.stroke();
-      });
-      ctx.restore();
-
-      const head = spine[0];
-      const neck = spine[2];
-      const angle = Math.atan2(head.y - neck.y, head.x - neck.x);
-      ctx.translate(head.x, head.y);
-      ctx.rotate(angle);
-
-      ctx.fillStyle = "rgba(235, 248, 255, 0.44)";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 31, 13.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#fff0bd";
-      ctx.beginPath();
-      ctx.arc(10, -4, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "rgba(242, 218, 146, 0.75)";
-      ctx.lineWidth = 2.5;
-      [-1, 1].forEach((side) => {
-        ctx.beginPath();
-        ctx.moveTo(4, side * 5);
-        ctx.quadraticCurveTo(-26, side * 26, -62, side * 16);
-        ctx.stroke();
-
-        ctx.strokeStyle = "rgba(175, 238, 255, 0.52)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(16, side * 6);
-        ctx.quadraticCurveTo(2, side * 36, -28, side * 46);
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(242, 218, 146, 0.75)";
-        ctx.lineWidth = 2.5;
-      });
-
-      ctx.restore();
-      requestAnimationFrame(drawBackground);
+      } catch (e) {}
     }
-    requestAnimationFrame(drawBackground);
+
+    function playFluteNote(freq, dur = 0.72) {
+      if (!freq) return;
+      try {
+        const ctx = getAudioCtx(), now = ctx.currentTime;
+        const osc = ctx.createOscillator(), lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+        const filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        lfo.frequency.value = 5.2;
+        lfoGain.gain.value = freq * 0.012;
+        lfo.connect(lfoGain).connect(osc.frequency);
+        filter.type = 'lowpass';
+        filter.frequency.value = 1800;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(filter).connect(gain).connect(ctx.destination);
+        osc.start(now); lfo.start(now);
+        osc.stop(now + dur + 0.05); lfo.stop(now + dur + 0.05);
+      } catch (e) {}
+    }
+
+    function tickBGM() {
+      if (!bgmPlaying) return;
+      const step = bgmStep % fluteMelody.length;
+      if (fluteMelody[step] > 0) playFluteNote(fluteMelody[step], step % 4 === 0 ? 0.95 : 0.62);
+      if (step % 8 === 0) playTaiko(1.0);
+      else if (step % 8 === 4) playTaiko(0.65);
+      else if (step % 8 === 6) playTaiko(0.5);
+      if (step % 8 === 2 || step % 16 === 14) playKaguraSuzu();
+      bgmStep++;
+    }
+
+    document.getElementById('bgmToggle').addEventListener('click', () => {
+      bgmPlaying = !bgmPlaying;
+      if (bgmPlaying) {
+        getAudioCtx();
+        bgmStep = 0;
+        tickBGM();
+        bgmTimer = setInterval(tickBGM, 460);
+        document.getElementById('bgmLabel').textContent = 'BGM ON';
+        document.getElementById('bgmIcon').textContent = '🎵';
+        showToast('祭事BGM（笛・鈴・太鼓）を再生します', '🎵');
+      } else {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+        document.getElementById('bgmLabel').textContent = 'BGM OFF';
+        document.getElementById('bgmIcon').textContent = '🎶';
+        showToast('祭事BGMを停止しました', '🎶');
+      }
+    });
+
+    document.getElementById('sfxToggle').addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfxIcon').textContent = sfxEnabled ? '🔊' : '🔇';
+      document.getElementById('sfxLabel').textContent = sfxEnabled ? '効果音 ON' : '効果音 OFF';
+      showToast(sfxEnabled ? '効果音をONにしました' : '効果音をOFFにしました', sfxEnabled ? '🔊' : '🔇');
+    });
+
+    function playCoinSfx() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx(), now = ctx.currentTime;
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1600, now);
+        osc.frequency.exponentialRampToValueAtTime(2400, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(1920, now + 0.25);
+        g.gain.setValueAtTime(0.15, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.45);
+      } catch (e) {}
+    }
+
+    function playBellSfx() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx(), now = ctx.currentTime;
+        [1046.5, 2093, 3136].forEach((f, i) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.11 / (i + 1), now);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 1.2);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now); osc.stop(now + 1.25);
+        });
+      } catch (e) {}
+    }
+
+    function playClapSfx() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx(), size = ctx.sampleRate * 0.12;
+        const buf = ctx.createBuffer(1, size, ctx.sampleRate), data = buf.getChannelData(0);
+        for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.025));
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1150; f.Q.value = 1.2;
+        const g = ctx.createGain(); g.gain.value = 0.4;
+        src.connect(f).connect(g).connect(ctx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    function playChimeSfx() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx(), now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          g.gain.setValueAtTime(0.09, now + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.5);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.55);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================
+    // 4. Digital Worship
+    // =========================================
+    let worshipStep = 1, bowCount = 0, clapCount = 0;
+
+    function setWorshipStep(step) {
+      worshipStep = step;
+      document.getElementById('worshipProgressLine').style.width = `${Math.min((step - 1) * 19, 95)}%`;
+      document.querySelectorAll('.step-dot').forEach(dot => {
+        const s = Number(dot.dataset.step);
+        const circle = dot.querySelector('div'), label = dot.querySelector('span');
+        if (s < step) {
+          circle.className = 'w-8 h-8 rounded-full border-2 border-shrinegold-300 bg-shrinegold-300 flex items-center justify-center text-xs font-bold text-abyss-950';
+          circle.textContent = '✓';
+          label.className = 'text-[10px] sm:text-[11px] text-shrinegold-200';
+        } else if (s === step) {
+          circle.className = 'w-8 h-8 rounded-full border-2 border-shrinegold-200 bg-abyss-800 flex items-center justify-center text-xs font-bold text-shrinegold-200 shadow-[0_0_12px_rgba(212,175,55,0.45)]';
+          circle.textContent = s;
+          label.className = 'text-[10px] sm:text-[11px] text-white font-medium';
+        } else {
+          circle.className = 'w-8 h-8 rounded-full border-2 border-abyss-700 bg-abyss-900 flex items-center justify-center text-xs font-bold text-slate-400';
+          circle.textContent = s;
+          label.className = 'text-[10px] sm:text-[11px] text-slate-400';
+        }
+      });
+
+      ['step1Panel', 'step2Panel', 'step3Panel', 'step4Panel', 'step5Panel', 'step6Panel', 'worshipCompletePanel'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      const map = { 1: 'step1Panel', 2: 'step2Panel', 3: 'step3Panel', 4: 'step4Panel', 5: 'step5Panel', 6: 'step6Panel', 7: 'worshipCompletePanel' };
+      document.getElementById(map[step]).classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.coin-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const amt = btn.dataset.coin;
+        const coin = document.getElementById('flyingCoin');
+        coin.textContent = `${amt}円`;
+        coin.classList.remove('hidden', 'animate-coin');
+        void coin.offsetWidth;
+        coin.classList.add('animate-coin');
+        playCoinSfx();
+        showToast(`${amt}円のお賽銭を納めました`, '🪙');
+        setTimeout(() => { coin.classList.add('hidden'); setWorshipStep(2); }, 780);
+      });
+    });
+
+    function ringBell() {
+      const bell = document.getElementById('suzuBell');
+      bell.classList.remove('animate-bell');
+      void bell.offsetWidth;
+      bell.classList.add('animate-bell');
+      playBellSfx();
+      if (worshipStep === 2) {
+        showToast('清らかな鈴の音が響きました', '🔔');
+        setTimeout(() => setWorshipStep(3), 820);
+      }
+    }
+    document.getElementById('suzuBellBtn').addEventListener('click', ringBell);
+    document.getElementById('ringBellActionBtn').addEventListener('click', ringBell);
+
+    document.getElementById('twoBowBtn').addEventListener('click', () => {
+      bowCount++;
+      showToast(`丁寧にお辞儀をしました（${bowCount} / 2）`, '🙇');
+      if (bowCount < 2) {
+        document.getElementById('twoBowText').innerHTML = 'もう一度深く、<span class="text-shrinegold-200 font-bold">二礼目</span>を行いましょう（1 / 2）';
+      } else {
+        setTimeout(() => setWorshipStep(4), 480);
+      }
+    });
+
+    document.getElementById('twoClapBtn').addEventListener('click', () => {
+      playClapSfx();
+      clapCount++;
+      showToast(`パンッ！と拍手が響きました（${clapCount} / 2）`, '👏');
+      if (clapCount < 2) {
+        document.getElementById('twoClapText').innerHTML = 'もう一回パンッと、<span class="text-shrinegold-200 font-bold">二拍手目</span>を打ちましょう（1 / 2）';
+      } else {
+        setTimeout(() => setWorshipStep(5), 480);
+      }
+    });
+
+    document.getElementById('submitWishBtn').addEventListener('click', () => {
+      const wish = document.getElementById('wishInput').value.trim();
+      const sky = document.getElementById('wishSky');
+      const orb = document.createElement('div');
+      orb.className = 'wish-orb absolute bottom-20 left-1/2 px-4 py-2 rounded-full bg-shrinegold-200/20 border border-shrinegold-200/65 text-xs text-white shadow-[0_0_24px_rgba(212,175,55,0.45)] whitespace-nowrap';
+      orb.textContent = wish ? `✨ ${wish}` : '✨ 心願成就';
+      sky.appendChild(orb);
+      setTimeout(() => orb.remove(), 3300);
+      playChimeSfx();
+      const disp = document.getElementById('blessedWishDisplay');
+      if (wish) { disp.textContent = `奉納された願い事：「${wish}」`; disp.classList.remove('hidden'); }
+      else { disp.classList.add('hidden'); }
+      showToast('願い事を深海の銀河へ奉納しました', '🙏');
+      setTimeout(() => setWorshipStep(6), 550);
+    });
+
+    document.getElementById('finalBowBtn').addEventListener('click', () => {
+      playBellSfx();
+      showToast('最後の一礼を納めました', '🙇');
+      setTimeout(() => setWorshipStep(7), 450);
+    });
+
+    document.getElementById('resetWorshipBtn').addEventListener('click', () => {
+      bowCount = 0; clapCount = 0;
+      document.getElementById('wishInput').value = '';
+      document.getElementById('twoBowText').innerHTML = '深く頭を下げて、<span class="text-shrinegold-200 font-bold">一礼目</span>を行いましょう（0 / 2）';
+      document.getElementById('twoClapText').innerHTML = '両手を合わせて、<span class="text-shrinegold-200 font-bold">一拍手目</span>を打ちましょう（0 / 2）';
+      setWorshipStep(1);
+    });
+
+    // =========================================
+    // 5. Digital Omikuji
+    // =========================================
+    const omikujiData = [
+      {
+        rank: '大吉',
+        catch: '蒼銀龍が銀河へ昇り、幸運の大波が到来します。',
+        overall: 'あらゆる流れがあなたに味方する最高の大吉日。思い切って一歩踏み出せば大きな実りを手にできます。',
+        love: '温かな想いがまっすぐ届く最高の吉日。笑顔のひと言が距離をぐっと縮めます。',
+        money: '努力が豊かに実る上昇運。感謝を込めて巡らせるとさらに福が訪れます。',
+        bond: '人生を彩る素敵なご縁が結ばれる予感。新しい出会いも大切に。',
+        ward: '蒼銀龍の加護が強く働きます。迷わず前を向いて歩んで大丈夫。',
+        stream: '笑顔もコメントも溢れる神回の予感！配信も推し活も最高に輝きます。',
+        item: 'クリスタルガラスの小物',
+        message: 'おめでとうございます！今のあなたはまさに幸運の大波の中。思い切って楽しんでくださいね✨'
+      },
+      {
+        rank: '中吉',
+        catch: '穏やかな波が、心地よい幸せと良縁を運んできます。',
+        overall: '安定した良い流れに恵まれる一日。焦らず丁寧に向き合うことで確かな幸福が広がります。',
+        love: '自然体の魅力が光るタイミング。気軽な会話から絆が育ちます。',
+        money: '堅実な判断が吉。本当に心がときめくものに使うと満足度◎。',
+        bond: '優しい人との縁が深まる日。感謝を言葉にするとさらに良好に。',
+        ward: '落ち着いた心がいちばんの御守り。焦らないことが鍵です。',
+        stream: 'アットホームで癒やしに満ちた時間が流れそう。のんびり交流を。',
+        item: '香りの良いハンドクリーム',
+        message: 'とてもバランスの良い中吉です！笑顔で過ごすことが一番の開運アクションですよ😊'
+      },
+      {
+        rank: '小吉',
+        catch: '足元に小さな真珠のような幸運がたくさん輝いています。',
+        overall: 'ささやかな喜びが積み重なる優しい運勢。身近な幸せに目を向けると心が温まります。',
+        love: '待つよりも、自分から「おはよう」「ありがとう」と声をかけると吉。',
+        money: '身の回りの整理整頓が金運アップの鍵。空間を整えて良い流れを。',
+        bond: '懐かしいご縁がふたたび温まる兆し。気軽な挨拶がきっかけに。',
+        ward: '違和感を覚えたら無理をせず一歩引くことで平穏を保てます。',
+        stream: 'じっくりお話しする枠と相性抜群。心に残る優しい時間になりそう。',
+        item: 'お気に入りのマグカップ',
+        message: '優しい光に包まれた小吉です。今日は自分をたくさん労わってあげてくださいね🌊'
+      },
+      {
+        rank: '吉',
+        catch: '静かな深海のように、心が整い良き流れが芽生えます。',
+        overall: '心穏やかに過ごせる調和の運気。自分のペースを守ることで良い機会が自然と巡ってきます。',
+        love: '相手の話を丁寧に聴く姿勢が信頼を育てます。誠実さが武器に。',
+        money: 'コツコツと続けてきたことがじわじわと実り始める堅実運。',
+        bond: '周囲のサポートに恵まれます。素直に甘えることもご縁を深める鍵。',
+        ward: '規則正しい生活リズムが運気の土台を守ってくれます。',
+        stream: '新しい話題や企画に挑むと、素敵な発見がありそうです。',
+        item: 'お気に入りのペンとノート',
+        message: '心がすっと整う素敵な「吉」です。今の歩みは間違いありませんので安心して進みましょう🌸'
+      },
+      {
+        rank: '末吉',
+        catch: 'ここから運気は右肩上がり！希望たっぷりのサインです。',
+        overall: '今は準備を整える大切な時期。笑顔で過ごすうちに運気が少しずつ上昇気流へと乗っていきます。',
+        love: '自分磨きが良縁を引き寄せます。好きな音楽や装いで気分を上げて。',
+        money: '衝動買いはひと呼吸おいてから。本当に必要なものを見極める好機。',
+        bond: '焦らずじっくり育てるご縁が長続きします。マイペースを大切に。',
+        ward: '明るい言葉を選ぶことが最高の魔除け。笑顔で邪気を祓いましょう。',
+        stream: 'まずは自分が一番楽しむことが大切。その笑顔が画面越しに届きます。',
+        item: '甘いスイーツや飴',
+        message: '末吉は「これからどんどん良くなる！」という嬉しい合図。一緒に幸運の大波を迎えにいきましょう💎'
+      },
+      {
+        rank: '凶',
+        catch: '深海で静かに力を蓄えるとき。ここからは昇るだけです。',
+        overall: '無理をせず自分を労わることで厄が落ちるリセットの日。静かに過ごせば明日への光が見えてきます。',
+        love: '急な決断は避け、穏やかな距離感を大切に。優しさが運を好転させます。',
+        money: '守りの姿勢が吉。大きな出費は日を改めて慎重に検討しましょう。',
+        bond: '言葉のすれ違いに注意。一呼吸おいて丁寧に伝えると安心です。',
+        ward: '蒼銀龍があなたの周りを守っています。無理をせず静かな時間を。',
+        stream: 'のんびり雑談や癒やし枠がおすすめ。力を抜いて過ごしましょう。',
+        item: 'あたたかいお茶・白いハンカチ',
+        message: '凶を引いても大丈夫！深海の神域が穢れを祓い、ここから運気が大きく上向く合図ですわ。今日はゆっくり休んでくださいね🛡️'
+      }
+    ];
+
+    let currentOmikuji = null;
+
+    function drawOmikuji() {
+      const start = document.getElementById('omikujiStartArea');
+      const result = document.getElementById('omikujiResultArea');
+      const cyl = document.getElementById('omikujiCylinder');
+      start.classList.remove('hidden');
+      result.classList.add('hidden');
+      cyl.classList.remove('animate-shake');
+      void cyl.offsetWidth;
+      cyl.classList.add('animate-shake');
+      playBellSfx();
+
+      setTimeout(() => {
+        const d = omikujiData[Math.floor(Math.random() * omikujiData.length)];
+        currentOmikuji = d;
+        document.getElementById('omikujiRank').textContent = d.rank;
+        document.getElementById('omikujiCatch').textContent = d.catch;
+        document.getElementById('omikujiOverall').textContent = d.overall;
+        document.getElementById('omikujiLove').textContent = d.love;
+        document.getElementById('omikujiMoney').textContent = d.money;
+        document.getElementById('omikujiBond').textContent = d.bond;
+        document.getElementById('omikujiWard').textContent = d.ward;
+        document.getElementById('omikujiStream').textContent = d.stream;
+        document.getElementById('omikujiItem').textContent = d.item;
+        document.getElementById('omikujiMessage').textContent = d.message;
+        playChimeSfx();
+        start.classList.add('hidden');
+        result.classList.remove('hidden');
+      }, 950);
+    }
+
+    document.getElementById('drawOmikujiBtn').addEventListener('click', drawOmikuji);
+    document.getElementById('redrawOmikujiBtn').addEventListener('click', drawOmikuji);
+    document.getElementById('copyOmikujiBtn').addEventListener('click', () => {
+      if (!currentOmikuji) return;
+      const d = currentOmikuji;
+      const txt = [
+        `⛩️ 深海 ミコチ神社⛩️ 御神籤結果`,
+        `【運勢】${d.rank}`,
+        `${d.catch}`,
+        `✨ 総合運：${d.overall}`,
+        `💕 恋愛運：${d.love}`,
+        `💰 金運：${d.money}`,
+        `🌸 縁結び：${d.bond}`,
+        `🛡️ 魔除け：${d.ward}`,
+        `📡 配信運：${d.stream}`,
+        `🎁 ラッキーアイテム：${d.item}`,
+        `🐉 神主からの御言葉：${d.message}`
+      ].join('\n');
+      copyText(txt, 'おみくじ結果をコピーしました！');
+    });
+
+    // =========================================
+    // 6. One-Click Copy Kirakome List
+    // =========================================
+    const kirakomeLines = [
+      '⛩️🌊 深海の織姫・宝月御瑚都 🌊⛩️',
+      '🐉✨ 七福招来！龍神招福！ ✨🐉',
+      '🚢💎 宝船出航！万福満載！ 💎🚢',
+      '🌸💕 良縁成就！心願成就！ 💕🌸',
+      '💰🎊 金運財運！大吉招来！ 🎊💰',
+      '🌈✨ あなたに幸運の大波到来！ ✨🌈'
+    ];
+
+    function initKirakome() {
+      const list = document.getElementById('kirakomeList');
+      kirakomeLines.forEach(line => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 bg-abyss-950/60 border border-shrinegold-200/20 rounded-2xl px-4 py-3 hover:border-shrinegold-200/45 transition';
+        const span = document.createElement('span');
+        span.className = 'text-sm sm:text-base text-white font-medium break-all';
+        span.textContent = line;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'shrink-0 px-3.5 py-1.5 rounded-full bg-shrinegold-300/15 hover:bg-shrinegold-200 text-shrinegold-100 hover:text-abyss-950 border border-shrinegold-200/45 text-xs font-bold transition';
+        btn.textContent = 'コピー';
+        btn.addEventListener('click', () => copyText(line, 'コピーしました！'));
+        row.appendChild(span);
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('copyAllKirakomeBtn').addEventListener('click', () => {
+      copyText(kirakomeLines.join('\n'), 'コピーしました！');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initKirakome();
+      setWorshipStep(1);
+    });
   </script>
 </body>
 </html>
+```
